@@ -215,7 +215,7 @@ function App() {
             </div>
 
             <h1 className="hero-title">
-              Hi, I'm <span className="gradient-text">Nivedita M K</span>
+              Hi, I'm <span className="gradient-text" style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>Nivedita M&nbsp;K</span>
             </h1>
 
             <p className="hero-desc">
@@ -655,7 +655,7 @@ function App() {
 
       {/* FOOTER */}
       <footer className="footer">
-        <p>© {new Date().getFullYear()} Nivedita M K. Built with React, Vite & Modern Glassmorphism CSS.</p>
+        <p>© {new Date().getFullYear()} Nivedita M K. Built with React.</p>
       </footer>
 
       {/* RESUME PREVIEW MODAL */}
