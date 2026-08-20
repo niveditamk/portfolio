@@ -56,6 +56,7 @@ function App() {
 
   // Modals & Toast State
   const [activeModal, setActiveModal] = useState(null); // 'resume' | 'rag' | 'bus' | null
+  const [selectedCert, setSelectedCert] = useState(null); // certificate object or null
   const [toastMessage, setToastMessage] = useState(null);
   const [copiedField, setCopiedField] = useState(null);
 
@@ -101,13 +102,44 @@ function App() {
     setTimeout(() => setCopiedField(null), 2500);
   };
 
+  const [messagesDB, setMessagesDB] = useState(() => {
+    try {
+      const saved = localStorage.getItem('portfolio_contact_messages');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showMessagesModal, setShowMessagesModal] = useState(false);
+
   const handleContactSubmit = (e) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) {
       showToast('Please fill out all required fields.');
       return;
     }
-    showToast('Thank you! Your message has been sent successfully.');
+
+    const newMessage = {
+      id: Date.now(),
+      name: formData.name,
+      email: formData.email,
+      subject: formData.subject || 'Portfolio Contact Inquiry',
+      message: formData.message,
+      date: new Date().toLocaleString()
+    };
+
+    // 1. Save to Database (localStorage)
+    const updatedDB = [newMessage, ...messagesDB];
+    setMessagesDB(updatedDB);
+    localStorage.setItem('portfolio_contact_messages', JSON.stringify(updatedDB));
+
+    // 2. Open Mail Client prefilled to niveditamk04@gmail.com
+    const mailtoSubject = encodeURIComponent(formData.subject || `Portfolio Contact Message from ${formData.name}`);
+    const mailtoBody = encodeURIComponent(`Sender Name: ${formData.name}\nSender Email: ${formData.email}\nDate: ${newMessage.date}\n\nMessage:\n${formData.message}`);
+    
+    window.location.href = `mailto:niveditamk04@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+
+    showToast('Message saved to Database & email client opened!');
     setFormData({ name: '', email: '', subject: '', message: '' });
   };
 
@@ -139,9 +171,11 @@ function App() {
     { name: 'Java Servlets & JDBC', category: 'Backend', icon: <Layers size={20} /> },
     { name: 'MySQL', category: 'Backend', icon: <Database size={20} /> },
     { name: 'Microsoft Azure', category: 'Cloud', icon: <Cloud size={20} /> },
-    { name: 'AI Integration (RAG)', category: 'Cloud', icon: <Sparkles size={20} /> },
+    { name: 'AI', category: 'Cloud', icon: <Sparkles size={20} /> },
     { name: 'Git & Version Control', category: 'Tools', icon: <GitHubIcon size={20} /> },
-    { name: 'Photo Animation', category: 'Tools', icon: <Sparkles size={20} /> }
+    { name: 'Photo Animation', category: 'Tools', icon: <Sparkles size={20} /> },
+    { name: 'Video Editing', category: 'Tools', icon: <Sparkles size={20} /> },
+    { name: 'DevOps', category: 'Cloud', icon: <Sparkles size={20} /> }
   ];
 
   const filteredSkills = skillFilter === 'All'
@@ -496,33 +530,119 @@ function App() {
 
         {/* Certifications Grid */}
         <div className="cert-grid">
-          <div className="cert-card">
-            <div className="cert-icon">
-              <Cloud size={24} />
+          {/* Certificate 1: Web Dev Internship */}
+          <div className="cert-card" style={{ cursor: 'pointer' }} onClick={() => setSelectedCert({
+            title: 'Web Development Internship Certificate',
+            issuer: 'Campalin Innovations (Cert ID: CAMP 2633)',
+            date: 'Jan 2023 - Feb 2023',
+            img: '/assets/cert_internship_webdev.jpg'
+          })}>
+            <div className="cert-img-container">
+              <img src="/assets/cert_internship_webdev.jpg" alt="Web Development Internship Certificate" className="cert-img" />
             </div>
-            <div>
-              <div className="cert-title">Microsoft Azure Certification</div>
-              <div className="cert-issuer">Microsoft Cloud Fundamentals</div>
+            <div className="cert-content">
+              <div className="cert-header-row">
+                <div className="cert-icon"><Award size={22} /></div>
+                <div>
+                  <div className="cert-title">Web Development Internship</div>
+                  <div className="cert-issuer">Campalin Innovations</div>
+                </div>
+              </div>
+              <div className="cert-meta">05-01-2023 to 28-02-2023 • ID: CAMP 2633</div>
+              <button className="btn btn-secondary cert-view-btn" onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCert({
+                  title: 'Web Development Internship Certificate',
+                  issuer: 'Campalin Innovations (Cert ID: CAMP 2633)',
+                  date: 'Jan 2023 - Feb 2023',
+                  img: '/assets/cert_internship_webdev.jpg'
+                });
+              }}>
+                <ExternalLink size={14} />
+                <span>View Full Certificate</span>
+              </button>
             </div>
           </div>
 
-          <div className="cert-card">
-            <div className="cert-icon">
-              <Code2 size={24} />
+          {/* Certificate 2: Computer Networking */}
+          <div className="cert-card" style={{ cursor: 'pointer' }} onClick={() => setSelectedCert({
+            title: 'Basics of Computer Networking Certificate',
+            issuer: 'NetworkGeek (Cert No: 10394443)',
+            date: 'Jul 2023',
+            img: '/assets/cert_networking.jpg'
+          })}>
+            <div className="cert-img-container">
+              <img src="/assets/cert_networking.jpg" alt="Computer Networking Certificate" className="cert-img" />
             </div>
-            <div>
-              <div className="cert-title">Full Stack Web Development</div>
-              <div className="cert-issuer">Web Application Architecture</div>
+            <div className="cert-content">
+              <div className="cert-header-row">
+                <div className="cert-icon"><Globe size={22} /></div>
+                <div>
+                  <div className="cert-title">Basics of Computer Networking</div>
+                  <div className="cert-issuer">NetworkGeek</div>
+                </div>
+              </div>
+              <div className="cert-meta">Jul 2023 • Cert No: 10394443</div>
+              <button className="btn btn-secondary cert-view-btn" onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCert({
+                  title: 'Basics of Computer Networking Certificate',
+                  issuer: 'NetworkGeek (Cert No: 10394443)',
+                  date: 'Jul 2023',
+                  img: '/assets/cert_networking.jpg'
+                });
+              }}>
+                <ExternalLink size={14} />
+                <span>View Full Certificate</span>
+              </button>
             </div>
           </div>
 
-          <div className="cert-card">
-            <div className="cert-icon">
-              <Users size={24} />
+          {/* Certificate 3: HTML & CSS */}
+          <div className="cert-card" style={{ cursor: 'pointer' }} onClick={() => setSelectedCert({
+            title: 'HTML & CSS Course Certificate',
+            issuer: 'SRM Institute of Science and Technology (SRM AXIS)',
+            date: 'Academic Year 2022 - 2023',
+            img: '/assets/cert_html_css.jpg'
+          })}>
+            <div className="cert-img-container">
+              <img src="/assets/cert_html_css.jpg" alt="HTML & CSS Certificate" className="cert-img" />
             </div>
-            <div>
-              <div className="cert-title">Hospitality Team Leader</div>
-              <div className="cert-issuer">Academic Events & Operations</div>
+            <div className="cert-content">
+              <div className="cert-header-row">
+                <div className="cert-icon"><Code2 size={22} /></div>
+                <div>
+                  <div className="cert-title">CSS & HTML Course</div>
+                  <div className="cert-issuer">SRM Institute of Science & Technology</div>
+                </div>
+              </div>
+              <div className="cert-meta">Academic Year 2022 - 2023</div>
+              <button className="btn btn-secondary cert-view-btn" onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCert({
+                  title: 'HTML & CSS Course Certificate',
+                  issuer: 'SRM Institute of Science and Technology (SRM AXIS)',
+                  date: 'Academic Year 2022 - 2023',
+                  img: '/assets/cert_html_css.jpg'
+                });
+              }}>
+                <ExternalLink size={14} />
+                <span>View Full Certificate</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Certificate 4: Microsoft Azure */}
+          <div className="cert-card">
+            <div className="cert-content">
+              <div className="cert-header-row">
+                <div className="cert-icon"><Cloud size={22} /></div>
+                <div>
+                  <div className="cert-title">Microsoft Azure Certification</div>
+                  <div className="cert-issuer">Microsoft Cloud Fundamentals</div>
+                </div>
+              </div>
+              <div className="cert-meta">Official Microsoft Certification</div>
             </div>
           </div>
         </div>
@@ -599,6 +719,18 @@ function App() {
                   </a>
                 </div>
               </div>
+            </div>
+
+            <div style={{ marginTop: '2rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-color)' }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ width: '100%', fontSize: '0.85rem' }}
+                onClick={() => setShowMessagesModal(true)}
+              >
+                <Database size={16} />
+                <span>View Messages Inbox ({messagesDB.length} Saved)</span>
+              </button>
             </div>
           </div>
 
@@ -882,6 +1014,76 @@ function App() {
                 </p>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* CERTIFICATE IMAGE VIEW MODAL */}
+      {selectedCert && (
+        <div className="modal-backdrop" onClick={() => setSelectedCert(null)}>
+          <div className="modal-container" style={{ maxWidth: '850px', padding: '1.75rem' }} onClick={e => e.stopPropagation()}>
+            <button className="modal-close-btn" onClick={() => setSelectedCert(null)}>
+              <X size={20} />
+            </button>
+
+            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.25rem', color: 'var(--text-primary)' }}>
+              {selectedCert.title}
+            </h3>
+            <p style={{ color: 'var(--accent-indigo)', fontSize: '0.9rem', fontWeight: 600, marginBottom: '1.25rem' }}>
+              {selectedCert.issuer} — {selectedCert.date}
+            </p>
+
+            <div style={{ width: '100%', borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border-color)', background: '#000', display: 'flex', justifyContent: 'center' }}>
+              <img src={selectedCert.img} alt={selectedCert.title} style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }} />
+            </div>
+
+            <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              <a href={selectedCert.img} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                <ExternalLink size={16} />
+                <span>Open Full Size Image</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MESSAGES DATABASE INBOX MODAL */}
+      {showMessagesModal && (
+        <div className="modal-backdrop" onClick={() => setShowMessagesModal(false)}>
+          <div className="modal-container" style={{ maxWidth: '750px', padding: '1.75rem' }} onClick={e => e.stopPropagation()}>
+            <button className="modal-close-btn" onClick={() => setShowMessagesModal(false)}>
+              <X size={20} />
+            </button>
+
+            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.25rem', color: 'var(--text-primary)' }}>
+              Received Contact Messages (Database Inbox)
+            </h3>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.25rem' }}>
+              Total Messages Saved in Database: <strong>{messagesDB.length}</strong>
+            </p>
+
+            {messagesDB.length === 0 ? (
+              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                No messages stored in the database yet. Send a test message from the contact form!
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxHeight: '60vh', overflowY: 'auto' }}>
+                {messagesDB.map((msg) => (
+                  <div key={msg.id} style={{ background: 'var(--bg-card)', padding: '1.25rem', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                      <strong style={{ color: 'var(--text-primary)' }}>{msg.name} ({msg.email})</strong>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--accent-cyan)' }}>{msg.date}</span>
+                    </div>
+                    <div style={{ color: 'var(--accent-indigo)', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.4rem' }}>
+                      Subject: {msg.subject}
+                    </div>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.5', whiteSpace: 'pre-line' }}>
+                      {msg.message}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
