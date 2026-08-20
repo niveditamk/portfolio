@@ -720,18 +720,6 @@ function App() {
                 </div>
               </div>
             </div>
-
-            <div style={{ marginTop: '2rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-color)' }}>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                style={{ width: '100%', fontSize: '0.85rem' }}
-                onClick={() => setShowMessagesModal(true)}
-              >
-                <Database size={16} />
-                <span>View Messages Inbox ({messagesDB.length} Saved)</span>
-              </button>
-            </div>
           </div>
 
           <form className="contact-form" onSubmit={handleContactSubmit}>
