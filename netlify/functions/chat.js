@@ -75,7 +75,7 @@ export async function handler(event) {
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
   if (!apiKey || apiKey === 'your_gemini_api_key_here') {
     return {
@@ -98,10 +98,7 @@ export async function handler(event) {
       { role: 'user', parts: [{ text: message }] },
     ];
 
-    const isVertexExpressKey = apiKey.startsWith('AQ.');
-    const endpoint = isVertexExpressKey
-      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`
-      : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -133,8 +130,8 @@ export async function handler(event) {
 
     const reply =
       data?.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text)
-        .filter(Boolean)
+        ?.filter((p) => p.text && !p.thought)
+        .map((p) => p.text)
         .join('\n') || '';
 
     if (!reply) {
