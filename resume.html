@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nivedita M K - Resume</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 210mm;
+      height: 297mm;
+      background-color: #FFFFFF;
+      color: #1F2937;
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      padding: 0.42in 0.5in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      line-height: 1.4;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #172554;
+      margin-bottom: 2px;
+      text-transform: uppercase;
+    }
+    .subtitle {
+      font-size: 11px;
+      font-weight: 700;
+      color: #2563EB;
+      letter-spacing: 0.8px;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+    .contact-info {
+      font-size: 9.5px;
+      color: #4B5563;
+      line-height: 1.45;
+    }
+    .contact-info a {
+      color: #2563EB;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #172554;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 1.8px solid #172554;
+      padding-bottom: 2px;
+      margin-top: 10px;
+      margin-bottom: 5px;
+    }
+    p, li, .skill-list, .edu-desc, .add-info-p {
+      font-size: 9.2px;
+      color: #1F2937;
+      line-height: 1.4;
+    }
+    ul {
+      list-style-type: disc;
+      padding-left: 15px;
+    }
+    li {
+      margin-bottom: 2px;
+    }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px 14px;
+    }
+    .skill-cat-title {
+      font-weight: 700;
+      font-size: 9.2px;
+      color: #172554;
+      text-transform: uppercase;
+      margin-bottom: 1.5px;
+    }
+    .project-item {
+      margin-bottom: 6.5px;
+    }
+    .project-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .project-title {
+      font-weight: 700;
+      font-size: 9.6px;
+      color: #172554;
+    }
+    .project-title a {
+      color: #2563EB;
+      font-size: 8.5px;
+      font-weight: 600;
+      text-decoration: none;
+      margin-left: 4px;
+    }
+    .tech-tag {
+      font-size: 8.6px;
+      font-weight: 600;
+      color: #2563EB;
+      white-space: nowrap;
+    }
+    .edu-item {
+      margin-bottom: 5.5px;
+    }
+    .edu-title {
+      font-weight: 700;
+      font-size: 9.6px;
+      color: #172554;
+    }
+    .edu-desc {
+      font-size: 8.8px;
+      color: #4B5563;
+    }
+    .blue-score {
+      color: #2563EB;
+      font-weight: 700;
+      font-size: 9.2px;
+    }
+    .flex-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .text-right {
+      text-align: right;
+      font-size: 9.2px;
+      white-space: nowrap;
+    }
+    .bold {
+      font-weight: 700;
+    }
+    .muted {
+      color: #4B5563;
+      font-size: 9px;
+    }
+    .certs-inline {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: 9.2px;
+    }
+    .add-info-row {
+      font-size: 9.2px;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <header>
+      <h1>NIVEDITA M K</h1>
+      <div class="subtitle">MCA FRESHER | SOFTWARE DEVELOPER</div>
+      <div class="contact-info">
+        THIRUVALLUR, INDIA &nbsp;|&nbsp; 9629117780 &nbsp;|&nbsp; niveditamk04@gmail.com
+        <br>
+        <span class="bold">LinkedIn:</span> <a href="https://linkedin.com/in/nivedita-m-k-b600bb248" target="_blank">linkedin.com/in/nivedita-m-k-b600bb248</a> &nbsp;|&nbsp;
+        <span class="bold">Portfolio:</span> <a href="https://niveditamk.netlify.app" target="_blank">niveditamk.netlify.app</a> &nbsp;|&nbsp;
+        <span class="bold">GitHub:</span> <a href="https://github.com/niveditamk" target="_blank">github.com/niveditamk</a>
+      </div>
+    </header>
+
+    <!-- 1. SUMMARY -->
+    <div class="section-title">SUMMARY</div>
+    <p>
+      MCA student with a strong foundation in software development, programming, databases, web technologies, cloud computing, and artificial intelligence. Experienced in developing full-stack and AI-driven applications involving RAG, Generative AI, LangGraph, Spring Boot, React.js, Angular, Digital Twin, and Knowledge Graph Analytics. Possesses strong problem-solving, communication, and teamwork skills with a commitment to building efficient enterprise software solutions.
+    </p>
+
+    <!-- 2. EDUCATION -->
+    <div class="section-title">EDUCATION</div>
+    <div class="edu-item flex-row">
+      <div>
+        <span class="edu-title">MASTER OF COMPUTER APPLICATIONS (MCA)</span> — <span class="muted">VIT University</span>
+        <div class="edu-desc">Focuses on advanced computing, software development, and industry-ready technical skill development.</div>
+      </div>
+      <div class="text-right bold">July 2025 – Current</div>
+    </div>
+
+    <div class="edu-item flex-row">
+      <div>
+        <span class="edu-title">BACHELOR OF COMPUTER APPLICATIONS (BCA)</span> — <span class="muted">SRM University</span>
+        <div class="edu-desc">Built strong foundations in programming languages, databases, networking, and core IT concepts.</div>
+      </div>
+      <div class="text-right">
+        <div class="bold">Aug 2022 – May 2025</div>
+        <div class="blue-score">CGPA: 8.8</div>
+      </div>
+    </div>
+
+    <div class="edu-item flex-row">
+      <div>
+        <span class="edu-title">CLASS XII</span> — <span class="muted">Sri R.M. Jain Vidyashram Higher Secondary School</span>
+      </div>
+      <div class="text-right"><span class="bold">Jun 2021 – May 2022</span> &nbsp;|&nbsp; <span class="blue-score">70%</span></div>
+    </div>
+
+    <div class="edu-item flex-row">
+      <div>
+        <span class="edu-title">CLASS X</span> — <span class="muted">Sri R.M. Jain Vidyashram Higher Secondary School</span>
+      </div>
+      <div class="text-right"><span class="bold">Jun 2019 – May 2020</span> &nbsp;|&nbsp; <span class="blue-score">68.8%</span></div>
+    </div>
+
+    <!-- 3. TECHNICAL SKILLS -->
+    <div class="section-title">TECHNICAL SKILLS</div>
+    <div class="skills-grid">
+      <div>
+        <div class="skill-cat-title">PROGRAMMING</div>
+        <div class="skill-list">C, C++, Java, Python, JavaScript</div>
+      </div>
+      <div>
+        <div class="skill-cat-title">DATABASE</div>
+        <div class="skill-list">SQL, MySQL, PostgreSQL, SQLite</div>
+      </div>
+      <div>
+        <div class="skill-cat-title">CLOUD &amp; TOOLS</div>
+        <div class="skill-list">Microsoft Azure, Cloud Computing, Docker, Git, GitHub, VS Code</div>
+      </div>
+      <div>
+        <div class="skill-cat-title">CORE CS</div>
+        <div class="skill-list">Data Structures, Algorithms, OOP, DBMS, Computer Networks, Operating Systems</div>
+      </div>
+      <div>
+        <div class="skill-cat-title">AI / ML &amp; FRAMEWORKS</div>
+        <div class="skill-list">AI, ML, Generative AI, RAG, LangChain, LangGraph, FAISS, ChromaDB</div>
+      </div>
+      <div>
+        <div class="skill-cat-title">WEB &amp; BACKEND</div>
+        <div class="skill-list">HTML5, CSS3, React.js, Angular, Node.js, Express, Spring Boot, FastAPI, Streamlit, Bootstrap</div>
+      </div>
+    </div>
+
+    <!-- 4. CERTIFICATIONS & COURSES -->
+    <div class="section-title">CERTIFICATIONS &amp; COURSES</div>
+    <div class="certs-inline">
+      <div>• <span class="bold">Microsoft Azure | Object Automation</span></div>
+      <div>• <span class="bold">Full Stack Web Development | Campalin Innovatives</span></div>
+    </div>
+
+    <!-- 5. PROJECTS -->
+    <div class="section-title">PROJECTS</div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <div class="project-title">SecureHeal-AI <a href="https://github.com/niveditamk/SecureHeal-AI" target="_blank">[GitHub]</a></div>
+        <div class="tech-tag">Python | LangGraph | FastAPI | Spring Boot | Docker</div>
+      </div>
+      <ul>
+        <li>Built an attack-context-aware 6-agent LangGraph framework for causal root-cause analysis, security-constrained automated program repair, and human-verified self-healing of cloud-native APIs.</li>
+      </ul>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <div class="project-title">Athlete Performance Portal <a href="https://github.com/niveditamk/Athlete-Performance-Portal" target="_blank">[GitHub]</a></div>
+        <div class="tech-tag">Java | Spring Boot | Angular 18 | Node.js | MySQL</div>
+      </div>
+      <ul>
+        <li>Developed a full-stack athlete assessment portal with dual email/OTP verification, JWT token revocation, district-to-participant hierarchy, HTTP Range video streaming, and live rankings.</li>
+      </ul>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <div class="project-title">AURELIS — E-Commerce Platform <a href="https://github.com/niveditamk/ecommerce" target="_blank">[GitHub]</a></div>
+        <div class="tech-tag">React | Vite | Node.js | Express | Python</div>
+      </div>
+      <ul>
+        <li>Created a full-stack e-commerce storefront with server-backed cart, checkout, order history, returns, scrypt-hashed customer authentication, and ML service modules.</li>
+      </ul>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <div class="project-title">VIT Campus Bus Tracker (VITBusTracker) <a href="https://github.com/niveditamk/VITBusTracker" target="_blank">[GitHub]</a></div>
+        <div class="tech-tag">Java | JSP | Apache Tomcat | MySQL | SQLite</div>
+      </div>
+      <ul>
+        <li>Built a live campus bus tracking web portal featuring role-based access control and bus stop geolocation tracking.</li>
+      </ul>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <div class="project-title">AI-Powered Video Learning Assistant <a href="https://github.com/niveditamk/ai-video-learning-assistant" target="_blank">[GitHub]</a></div>
+        <div class="tech-tag">Python | FastAPI | Streamlit | OpenAI | SQLite</div>
+      </div>
+      <ul>
+        <li>Developed a content intelligence platform converting videos, audio, YouTube links, and documents into timestamped captions, structured chapters, an AI tutor, and quizzes.</li>
+      </ul>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <div class="project-title">Research Enhancement Project &amp; EQUITY-NEWS RAG Tool <a href="https://github.com/niveditamk/mainproject" target="_blank">[GitHub]</a></div>
+        <div class="tech-tag">Python | RAG | LangChain | FAISS | Streamlit</div>
+      </div>
+      <ul>
+        <li>Developed Python-based Retrieval-Augmented Generation (RAG) applications using LangChain and FAISS vector indexing to retrieve relevant insights from academic papers and news articles.</li>
+      </ul>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <div class="project-title">Explainable Multi-Agent AI-Based Industrial IoT Intelligence System</div>
+        <div class="tech-tag">Digital Twin | Knowledge Graph | AI/ML | Industrial IoT</div>
+      </div>
+      <ul>
+        <li>Designed an AI-based industrial intelligence system using Digital Twin and Knowledge Graph Analytics for intelligent monitoring, prediction, and explainable decision-making.</li>
+      </ul>
+    </div>
+
+    <div class="project-item">
+      <div class="project-header">
+        <div class="project-title">Supply Chain Management Using AI</div>
+        <div class="tech-tag">Python | AI/ML | Demand Prediction | Inventory Management</div>
+      </div>
+      <ul>
+        <li>Developed an AI-based supply chain management system for demand prediction and inventory planning by analyzing supply and demand patterns for efficient resource management.</li>
+      </ul>
+    </div>
+
+    <!-- 6. ADDITIONAL INFORMATION -->
+    <div class="section-title">ADDITIONAL INFORMATION</div>
+    <div class="add-info-row">
+      <span class="bold">Languages:</span> English | Tamil | Telugu &nbsp;&nbsp;|&nbsp;&nbsp;
+      <span class="bold">Core Strengths:</span> Problem Solving | Communication | Team Collaboration
+    </div>
+    <div class="add-info-row"><span class="bold">Activities:</span> Led hospitality teams for academic events.</div>
+  </div>
+</body>
+</html>

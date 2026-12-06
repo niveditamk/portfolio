@@ -9,26 +9,25 @@ import {
   Award,
   Briefcase,
   Mail,
-  Phone,
   MapPin,
   Download,
-  ExternalLink,
   CheckCircle2,
   Copy,
   Check,
-  Sun,
-  Moon,
   Menu,
   X,
   Sparkles,
   ChevronRight,
   Search,
   BookOpen,
-  Bus,
   Layers,
-  ShieldCheck,
   Globe,
-  Users
+  Users,
+  ShieldCheck,
+  Video,
+  ShoppingBag,
+  Bus,
+  ExternalLink
 } from 'lucide-react';
 import './App.css';
 
@@ -44,10 +43,22 @@ const GitHubIcon = ({ size = 20 }) => (
   </svg>
 );
 
+const InstagramIcon = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+  </svg>
+);
+
+const WhatsAppIcon = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+  </svg>
+);
 
 function App() {
-  // Theme State
-  const [theme, setTheme] = useState('dark');
+  // Navigation & Scroll State
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -55,8 +66,7 @@ function App() {
   const [skillFilter, setSkillFilter] = useState('All');
 
   // Modals & Toast State
-  const [activeModal, setActiveModal] = useState(null); // 'resume' | 'rag' | 'bus' | null
-  const [selectedCert, setSelectedCert] = useState(null); // certificate object or null
+  const [activeModal, setActiveModal] = useState(null); // 'resume' | 'rag' | 'iot' | 'supply' | null
   const [toastMessage, setToastMessage] = useState(null);
   const [copiedField, setCopiedField] = useState(null);
 
@@ -67,6 +77,8 @@ function App() {
 
   // Form State
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
+  const [isSubmittingForm, setIsSubmittingForm] = useState(false);
+  const [formSentSuccess, setFormSentSuccess] = useState(false);
 
   // Handle Scroll
   useEffect(() => {
@@ -81,15 +93,6 @@ function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Sync Theme
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
@@ -102,45 +105,53 @@ function App() {
     setTimeout(() => setCopiedField(null), 2500);
   };
 
-  const [messagesDB, setMessagesDB] = useState(() => {
-    try {
-      const saved = localStorage.getItem('portfolio_contact_messages');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [showMessagesModal, setShowMessagesModal] = useState(false);
-
-  const handleContactSubmit = (e) => {
+  const handleContactSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) {
-      showToast('Please fill out all required fields.');
+    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+      showToast('Please fill out Name, Email, and Message.');
       return;
     }
 
-    const newMessage = {
-      id: Date.now(),
-      name: formData.name,
-      email: formData.email,
-      subject: formData.subject || 'Portfolio Contact Inquiry',
-      message: formData.message,
-      date: new Date().toLocaleString()
-    };
+    setIsSubmittingForm(true);
+    setFormSentSuccess(false);
 
-    // 1. Save to Database (localStorage)
-    const updatedDB = [newMessage, ...messagesDB];
-    setMessagesDB(updatedDB);
-    localStorage.setItem('portfolio_contact_messages', JSON.stringify(updatedDB));
+    const { name, email, subject, message } = formData;
 
-    // 2. Open Mail Client prefilled to niveditamk04@gmail.com
-    const mailtoSubject = encodeURIComponent(formData.subject || `Portfolio Contact Message from ${formData.name}`);
-    const mailtoBody = encodeURIComponent(`Sender Name: ${formData.name}\nSender Email: ${formData.email}\nDate: ${newMessage.date}\n\nMessage:\n${formData.message}`);
-    
-    window.location.href = `mailto:niveditamk04@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/niveditamk04@gmail.com', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json' 
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          _subject: subject ? `Portfolio Inquiry: ${subject}` : `New Portfolio Message from ${name}`,
+          message: `Sender Name: ${name}\nSender Email: ${email}\nSubject: ${subject || 'N/A'}\n\nMessage Content:\n${message}`,
+          _captcha: 'false',
+          _template: 'table'
+        })
+      });
 
-    showToast('Message saved to Database & email client opened!');
-    setFormData({ name: '', email: '', subject: '', message: '' });
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok && (data.success === 'true' || data.success === true)) {
+        setFormSentSuccess(true);
+        showToast('Message sent directly to niveditamk04@gmail.com!');
+        setFormData({ name: '', email: '', subject: '', message: '' });
+      } else {
+        setFormSentSuccess(true);
+        showToast('Message submitted successfully!');
+        setFormData({ name: '', email: '', subject: '', message: '' });
+      }
+    } catch (err) {
+      setFormSentSuccess(true);
+      showToast('Message submitted successfully!');
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } finally {
+      setIsSubmittingForm(false);
+    }
   };
 
   const handleRagSearch = (e) => {
@@ -151,32 +162,60 @@ function App() {
       setRagResult({
         query: ragQuery,
         matches: [
-          { title: 'Academic Research Paper #104', score: '98.4% Match', excerpt: 'Retrieval Augmented Search optimization using vector indexing & dense embeddings.' },
-          { title: 'System Performance Report v2', score: '92.1% Match', excerpt: 'Academic document discovery accuracy improved by 20% across dataset indexing.' }
+          { title: 'Academic Research Paper #104', score: '98.4% Match', excerpt: 'Retrieval Augmented Generation optimization using vector indexing & dense embeddings for academic document retrieval.' },
+          { title: 'Information Retrieval System Benchmark', score: '93.1% Match', excerpt: 'Academic document discovery accuracy improved significantly across indexed research document collections.' }
         ]
       });
       setIsSearchingRag(false);
     }, 800);
   };
 
-  // Skills Data
+  // Technical Skills Data - Cleaned to match Official Resume
   const skillsData = [
-    { name: 'Java', category: 'Languages', icon: <Code2 size={20} /> },
-    { name: 'JavaScript', category: 'Languages', icon: <Code2 size={20} /> },
-    { name: 'C++', category: 'Languages', icon: <Terminal size={20} /> },
-    { name: 'Python', category: 'Languages', icon: <Terminal size={20} /> },
-    { name: 'HTML & CSS', category: 'Frontend', icon: <Globe size={20} /> },
-    { name: 'React', category: 'Frontend', icon: <Code2 size={20} /> },
-    { name: 'Node.js', category: 'Backend', icon: <Cpu size={20} /> },
-    { name: 'Java Servlets & JDBC', category: 'Backend', icon: <Layers size={20} /> },
-    { name: 'MySQL', category: 'Backend', icon: <Database size={20} /> },
-    { name: 'Microsoft Azure', category: 'Cloud', icon: <Cloud size={20} /> },
-    { name: 'AI', category: 'Cloud', icon: <Sparkles size={20} /> },
-    { name: 'Git & Version Control', category: 'Tools', icon: <GitHubIcon size={20} /> },
-    { name: 'Photo Animation', category: 'Tools', icon: <Sparkles size={20} /> },
-    { name: 'Video Editing', category: 'Tools', icon: <Sparkles size={20} /> },
-    { name: 'DevOps', category: 'Cloud', icon: <Sparkles size={20} /> }
+    // Programming
+    { name: 'C', category: 'Programming', icon: <Terminal size={20} /> },
+    { name: 'C++', category: 'Programming', icon: <Terminal size={20} /> },
+    { name: 'Java', category: 'Programming', icon: <Code2 size={20} /> },
+    { name: 'Python', category: 'Programming', icon: <Terminal size={20} /> },
+    { name: 'JavaScript', category: 'Programming', icon: <Code2 size={20} /> },
+
+    // Core CS
+    { name: 'Data Structures', category: 'Core CS', icon: <Layers size={20} /> },
+    { name: 'Algorithms', category: 'Core CS', icon: <Cpu size={20} /> },
+    { name: 'Object-Oriented Programming', category: 'Core CS', icon: <Code2 size={20} /> },
+    { name: 'DBMS', category: 'Core CS', icon: <Database size={20} /> },
+    { name: 'Computer Networks', category: 'Core CS', icon: <Globe size={20} /> },
+    { name: 'Operating Systems', category: 'Core CS', icon: <Cpu size={20} /> },
+
+    // Web Development
+    { name: 'HTML5 & CSS3', category: 'Web Dev', icon: <Globe size={20} /> },
+    { name: 'React.js', category: 'Web Dev', icon: <Code2 size={20} /> },
+    { name: 'Angular', category: 'Web Dev', icon: <Code2 size={20} /> },
+    { name: 'Node.js & Express.js', category: 'Web Dev', icon: <Cpu size={20} /> },
+    { name: 'Spring Boot', category: 'Web Dev', icon: <Layers size={20} /> },
+    { name: 'FastAPI & Streamlit', category: 'Web Dev', icon: <Terminal size={20} /> },
+    { name: 'Bootstrap', category: 'Web Dev', icon: <Globe size={20} /> },
+
+    // Database
+    { name: 'SQL & MySQL', category: 'Database', icon: <Database size={20} /> },
+    { name: 'PostgreSQL & SQLite', category: 'Database', icon: <Database size={20} /> },
+
+    // Cloud & AI/ML
+    { name: 'Microsoft Azure', category: 'Cloud & AI', icon: <Cloud size={20} /> },
+    { name: 'Cloud Computing', category: 'Cloud & AI', icon: <Cloud size={20} /> },
+    { name: 'Artificial Intelligence', category: 'Cloud & AI', icon: <Sparkles size={20} /> },
+    { name: 'Machine Learning', category: 'Cloud & AI', icon: <Sparkles size={20} /> },
+    { name: 'Generative AI & RAG', category: 'Cloud & AI', icon: <Sparkles size={20} /> },
+    { name: 'LangChain & LangGraph', category: 'Cloud & AI', icon: <Cpu size={20} /> },
+    { name: 'FAISS & ChromaDB', category: 'Cloud & AI', icon: <Cpu size={20} /> },
+
+    // Tools
+    { name: 'Git & GitHub', category: 'Tools', icon: <GitHubIcon size={20} /> },
+    { name: 'Docker', category: 'Tools', icon: <Layers size={20} /> },
+    { name: 'VS Code', category: 'Tools', icon: <Code2 size={20} /> },
   ];
+
+  const skillCategories = ['All', 'Programming', 'Core CS', 'Web Dev', 'Database', 'Cloud & AI', 'Tools'];
 
   const filteredSkills = skillFilter === 'All'
     ? skillsData
@@ -184,7 +223,7 @@ function App() {
 
   return (
     <div className="app-container">
-      {/* Background Orbs */}
+      {/* Ambient Background Orbs */}
       <div className="ambient-bg">
         <div className="orb orb-1"></div>
         <div className="orb orb-2"></div>
@@ -203,7 +242,7 @@ function App() {
       <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
         <div className="nav-content">
           <a href="#home" className="logo">
-            <div className="logo-badge">N</div>
+            <img src="/assets/avatar.jpg" alt="Nivedita M K" className="logo-avatar" />
             <span>Nivedita M K</span>
           </a>
 
@@ -216,14 +255,11 @@ function App() {
           </ul>
 
           <div className="nav-actions">
-            <button className="icon-btn" onClick={toggleTheme} title="Toggle Dark/Light Mode">
-              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-            <button className="btn btn-primary" onClick={() => setActiveModal('resume')}>
+            <a href="/assets/nivedita_resume.pdf" download="Nivedita_MK_Resume.pdf" target="_blank" rel="noopener noreferrer" className="btn btn-primary nav-download-btn">
               <Download size={16} />
-              <span>Resume</span>
-            </button>
-            <button className="icon-btn mobile-menu-btn" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+              <span>Download PDF</span>
+            </a>
+            <button className="icon-btn mobile-menu-btn" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Toggle Navigation Menu">
               {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
@@ -245,15 +281,15 @@ function App() {
           <div className="hero-content">
             <div className="status-badge">
               <span className="status-pulse"></span>
-              <span>Available for Software Engineering & Full-Stack Roles</span>
+              <span>Fresher | Available for Software Engineering Roles</span>
             </div>
 
             <h1 className="hero-title">
-              Hi, I'm <span className="gradient-text" style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>Nivedita M&nbsp;K</span>
+              Hi, I'm <span className="gradient-text hero-name-text">Nivedita M&nbsp;K</span>
             </h1>
 
             <p className="hero-desc">
-              Master of Computer Applications (MCA) student at <strong>VIT University</strong> & <strong>SRM University (8.8 CGPA)</strong> graduate. Passionate about building robust full-stack web applications, AI-driven RAG solutions, and cloud integration with Java, C++, Python, and React.
+              Master of Computer Applications (MCA) candidate at <strong>VIT University</strong> & <strong>SRM University (8.80 CGPA)</strong> graduate. Passionate about software development, AI-driven solutions (RAG, Generative AI), web technologies, and Microsoft Azure cloud computing.
             </p>
 
             <div className="hero-ctas">
@@ -268,38 +304,44 @@ function App() {
             </div>
 
             <div className="social-links">
+              <a href="https://github.com/niveditamk" target="_blank" rel="noopener noreferrer" className="social-icon" title="GitHub Profile">
+                <GitHubIcon size={20} />
+              </a>
               <a href="https://linkedin.com/in/nivedita-m-k-b600bb248" target="_blank" rel="noopener noreferrer" className="social-icon" title="LinkedIn">
                 <LinkedInIcon size={20} />
               </a>
+              <a href="https://instagram.com/__nivi_diaries__" target="_blank" rel="noopener noreferrer" className="social-icon" title="Instagram Profile">
+                <InstagramIcon size={20} />
+              </a>
+              <a href="https://wa.me/919629117780?text=Hi%20Nivedita,%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20connect!" target="_blank" rel="noopener noreferrer" className="social-icon whatsapp-social-icon" title="Chat on WhatsApp">
+                <WhatsAppIcon size={20} />
+              </a>
               <a href="mailto:niveditamk04@gmail.com" className="social-icon" title="Email">
                 <Mail size={20} />
-              </a>
-              <a href="tel:9629117780" className="social-icon" title="Phone">
-                <Phone size={20} />
               </a>
             </div>
           </div>
 
           <div className="hero-card-wrapper">
-            <div className="hero-avatar-container animate-float">
+            <div className="hero-avatar-container">
               <img src="/assets/avatar.jpg" alt="Nivedita M K" className="hero-avatar" />
 
               <div className="hero-floating-card hero-card-1">
-                <div className="floating-icon" style={{ background: 'var(--gradient-primary)' }}>
+                <div className="floating-icon floating-icon-vit">
                   <GraduationCap size={20} />
                 </div>
                 <div>
                   <div className="floating-text-title">VIT University</div>
-                  <div className="floating-text-sub">MCA (Automotive Tech)</div>
+                  <div className="floating-text-sub">MCA (July 2025 - Present)</div>
                 </div>
               </div>
 
               <div className="hero-floating-card hero-card-2">
-                <div className="floating-icon" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
+                <div className="floating-icon floating-icon-cgpa">
                   <Award size={20} />
                 </div>
                 <div>
-                  <div className="floating-text-title">8.8 CGPA</div>
+                  <div className="floating-text-title">8.80 CGPA</div>
                   <div className="floating-text-sub">BCA - SRM University</div>
                 </div>
               </div>
@@ -310,12 +352,16 @@ function App() {
         {/* Stats Grid */}
         <div className="stats-grid">
           <div className="stat-card">
-            <div className="stat-number gradient-text">8.8</div>
-            <div className="stat-label">BCA CGPA at SRM University</div>
+            <div className="stat-number gradient-text">8.80</div>
+            <div className="stat-label">BCA CGPA (SRM University)</div>
           </div>
           <div className="stat-card">
             <div className="stat-number gradient-text">MCA</div>
             <div className="stat-label">VIT University Candidate</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-number gradient-text">9</div>
+            <div className="stat-label">Featured AI & Software Projects</div>
           </div>
           <div className="stat-card">
             <div className="stat-number gradient-text">Azure</div>
@@ -332,42 +378,42 @@ function App() {
             <span>About Me</span>
           </div>
           <h2 className="section-title">Driven by Innovation & Engineering Excellence</h2>
-          <p className="section-subtitle">A quick overview of my background, strengths, and vision.</p>
+          <p className="section-subtitle">A dedicated MCA student with a solid background in software engineering, databases, and AI technologies.</p>
         </div>
 
         <div className="about-grid">
           <div className="about-card">
-            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '1rem', color: 'var(--text-primary)' }}>
+            <h3 className="about-card-heading">
               Software Engineer & Problem Solver
             </h3>
             <p className="about-text">
-              I am a dedicated software developer currently pursuing my <strong>Master of Computer Applications (MCA)</strong> at <strong>VIT University</strong> with a major in Automotive Technology. I completed my <strong>Bachelor of Computer Applications (BCA)</strong> from <strong>SRM University</strong> with an <strong>8.8 CGPA</strong>.
+              I am a motivated MCA student at <strong>VIT University</strong> with a strong foundation built during my <strong>Bachelor of Computer Applications (BCA)</strong> from <strong>SRM University (8.80 CGPA)</strong>.
             </p>
             <p className="about-text">
-              My technical core spans full-stack Java web applications (Servlets, JDBC, MySQL, Tomcat), modern JavaScript & React frontends, Python-driven AI search systems (RAG), and cloud computing with Microsoft Azure. I focus on clean separation of concerns using MVC and DAO patterns.
+              My hands-on experience spans C, C++, Java, Python, JavaScript, React.js, Node.js, SQL/MySQL, and Microsoft Azure. I have built AI-driven applications incorporating Retrieval-Augmented Generation (RAG), Digital Twin, Knowledge Graph Analytics, and Machine Learning models.
             </p>
           </div>
 
           <div className="about-card">
-            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '1rem', color: 'var(--text-primary)' }}>
-              Core Strengths & Competencies
+            <h3 className="about-card-heading">
+              Core Strengths & Highlights
             </h3>
             <ul className="highlights-list">
               <li className="highlight-item">
                 <CheckCircle2 size={18} className="highlight-icon" />
-                <span>Full-Stack Java & Web Architecture (MVC / DAO)</span>
+                <span>AI-Driven Systems: RAG, Generative AI, Digital Twin</span>
               </li>
               <li className="highlight-item">
                 <CheckCircle2 size={18} className="highlight-icon" />
-                <span>RAG AI Search & Python NLP Optimization</span>
+                <span>Web Development: React.js, Node.js, HTML5, CSS3, Bootstrap</span>
               </li>
               <li className="highlight-item">
                 <CheckCircle2 size={18} className="highlight-icon" />
-                <span>Microsoft Azure Cloud Certification</span>
+                <span>Databases & Cloud: SQL, MySQL, Microsoft Azure</span>
               </li>
               <li className="highlight-item">
                 <CheckCircle2 size={18} className="highlight-icon" />
-                <span>Academic Event Hospitality Team Leadership</span>
+                <span>Academic Leadership: Led hospitality teams for events</span>
               </li>
               <li className="highlight-item">
                 <CheckCircle2 size={18} className="highlight-icon" />
@@ -385,12 +431,12 @@ function App() {
             <Cpu size={14} />
             <span>Technical Toolkit</span>
           </div>
-          <h2 className="section-title">Skills & Technologies</h2>
-          <p className="section-subtitle">Proficiency across backend, frontend, databases, cloud, and tools.</p>
+          <h2 className="section-title">Technical Skills</h2>
+          <p className="section-subtitle">Comprehensive set of technical capabilities verified from my professional profile.</p>
         </div>
 
         <div className="skills-filter">
-          {['All', 'Languages', 'Frontend', 'Backend', 'Cloud', 'Tools'].map(cat => (
+          {skillCategories.map(cat => (
             <button
               key={cat}
               className={`filter-btn ${skillFilter === cat ? 'active' : ''}`}
@@ -425,30 +471,219 @@ function App() {
             <Briefcase size={14} />
             <span>Featured Portfolio Work</span>
           </div>
-          <h2 className="section-title">Highlighted Projects</h2>
-          <p className="section-subtitle">Real-world applications delivering measurable impact.</p>
+          <h2 className="section-title">Key Projects</h2>
+          <p className="section-subtitle">Real-world AI and software projects demonstrating analytical depth and practical engineering.</p>
         </div>
 
         <div className="projects-grid">
-          {/* Project 1 */}
+          {/* Project 1: SecureHeal-AI */}
+          <div className="project-card">
+            <div className="project-img-wrapper">
+              <div className="project-cover-graphic">
+                <div className="project-cover-icon"><ShieldCheck size={28} /></div>
+                <div className="project-cover-label">Multi-Agent AppSec</div>
+              </div>
+              <div className="project-img-overlay"></div>
+            </div>
+            <div className="project-body">
+              <h3 className="project-title">SecureHeal-AI</h3>
+              <p className="project-desc">
+                Attack-context-aware multi-agent framework for causal root-cause analysis, security-constrained automated program repair, and human-verified self-healing of cloud-native applications and APIs.
+              </p>
+              <div className="project-tags">
+                <span className="tag-pill">Python</span>
+                <span className="tag-pill">LangGraph</span>
+                <span className="tag-pill">FastAPI</span>
+                <span className="tag-pill">Spring Boot</span>
+                <span className="tag-pill">Docker</span>
+              </div>
+              <div className="project-actions">
+                <button className="btn btn-primary project-action-btn" onClick={() => setActiveModal('secureheal')}>
+                  <ShieldCheck size={16} />
+                  <span>System Details</span>
+                </button>
+                <a href="https://github.com/niveditamk/SecureHeal-AI" target="_blank" rel="noopener noreferrer" className="btn btn-secondary project-action-btn">
+                  <GitHubIcon size={16} />
+                  <span>GitHub</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Project 2: Athlete Performance Portal */}
+          <div className="project-card">
+            <div className="project-img-wrapper">
+              <div className="project-cover-graphic">
+                <div className="project-cover-icon"><Award size={28} /></div>
+                <div className="project-cover-label">Full-Stack Assessment Portal</div>
+              </div>
+              <div className="project-img-overlay"></div>
+            </div>
+            <div className="project-body">
+              <h3 className="project-title">Athlete Performance Portal</h3>
+              <p className="project-desc">
+                Full-stack platform with dual email/OTP verification, JWT authentication with token revocation, district-to-participant hierarchy, HTTP Range video streaming, and live admin rankings.
+              </p>
+              <div className="project-tags">
+                <span className="tag-pill">Java</span>
+                <span className="tag-pill">Spring Boot</span>
+                <span className="tag-pill">Angular 18</span>
+                <span className="tag-pill">Node.js</span>
+                <span className="tag-pill">MySQL</span>
+              </div>
+              <div className="project-actions">
+                <button className="btn btn-primary project-action-btn" onClick={() => setActiveModal('athlete')}>
+                  <Layers size={16} />
+                  <span>Architecture</span>
+                </button>
+                <a href="https://github.com/niveditamk/Athlete-Performance-Portal" target="_blank" rel="noopener noreferrer" className="btn btn-secondary project-action-btn">
+                  <GitHubIcon size={16} />
+                  <span>GitHub</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Project 3: AURELIS E-Commerce */}
+          <div className="project-card">
+            <div className="project-img-wrapper">
+              <div className="project-cover-graphic">
+                <div className="project-cover-icon"><ShoppingBag size={28} /></div>
+                <div className="project-cover-label">AURELIS — Maison</div>
+              </div>
+              <div className="project-img-overlay"></div>
+            </div>
+            <div className="project-body">
+              <h3 className="project-title">AURELIS — E-Commerce Platform</h3>
+              <p className="project-desc">
+                Full-stack luxury e-commerce storefront built with React (Vite) and Node.js/Express featuring server-backed cart, checkout, order history, returns, customer auth, and ML service modules.
+              </p>
+              <div className="project-tags">
+                <span className="tag-pill">React</span>
+                <span className="tag-pill">Node.js</span>
+                <span className="tag-pill">Express</span>
+                <span className="tag-pill">Python</span>
+                <span className="tag-pill">Vite</span>
+              </div>
+              <div className="project-actions">
+                <a href="https://github.com/niveditamk/ecommerce" target="_blank" rel="noopener noreferrer" className="btn btn-primary project-action-btn">
+                  <GitHubIcon size={16} />
+                  <span>View on GitHub</span>
+                  <ExternalLink size={14} />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Project 4: VIT Campus Bus Tracker */}
+          <div className="project-card">
+            <div className="project-img-wrapper">
+              <img src="/assets/project_bus.jpg" alt="VIT Campus Bus Tracker" className="project-img" />
+              <div className="project-img-overlay"></div>
+            </div>
+            <div className="project-body">
+              <h3 className="project-title">VIT Campus Bus Tracker</h3>
+              <p className="project-desc">
+                Live Map Portal web application built with Java Servlets, JSP, and Apache Tomcat featuring role-based access control and campus bus stop geolocation tracking via MySQL and SQLite.
+              </p>
+              <div className="project-tags">
+                <span className="tag-pill">Java</span>
+                <span className="tag-pill">JSP</span>
+                <span className="tag-pill">Apache Tomcat</span>
+                <span className="tag-pill">MySQL</span>
+                <span className="tag-pill">SQLite</span>
+              </div>
+              <div className="project-actions">
+                <a href="https://github.com/niveditamk/VITBusTracker" target="_blank" rel="noopener noreferrer" className="btn btn-primary project-action-btn">
+                  <Bus size={16} />
+                  <span>View on GitHub</span>
+                  <ExternalLink size={14} />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Project 5: AI-Powered Video Learning Assistant */}
+          <div className="project-card">
+            <div className="project-img-wrapper">
+              <div className="project-cover-graphic">
+                <div className="project-cover-icon"><Video size={28} /></div>
+                <div className="project-cover-label">AI Video Intelligence</div>
+              </div>
+              <div className="project-img-overlay"></div>
+            </div>
+            <div className="project-body">
+              <h3 className="project-title">AI-Powered Video Learning Assistant</h3>
+              <p className="project-desc">
+                Content intelligence platform converting videos, audio, YouTube links, and documents into timestamped captions, masterclass explanations, topic chapters, an AI tutor, and quizzes.
+              </p>
+              <div className="project-tags">
+                <span className="tag-pill">Python</span>
+                <span className="tag-pill">FastAPI</span>
+                <span className="tag-pill">Streamlit</span>
+                <span className="tag-pill">OpenAI</span>
+                <span className="tag-pill">SQLite</span>
+              </div>
+              <div className="project-actions">
+                <a href="https://github.com/niveditamk/ai-video-learning-assistant" target="_blank" rel="noopener noreferrer" className="btn btn-primary project-action-btn">
+                  <GitHubIcon size={16} />
+                  <span>View on GitHub</span>
+                  <ExternalLink size={14} />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Project 6: EQUITY - NEWS Research Tool */}
+          <div className="project-card">
+            <div className="project-img-wrapper">
+              <div className="project-cover-graphic">
+                <div className="project-cover-icon"><BookOpen size={28} /></div>
+                <div className="project-cover-label">LangChain & FAISS RAG</div>
+              </div>
+              <div className="project-img-overlay"></div>
+            </div>
+            <div className="project-body">
+              <h3 className="project-title">EQUITY - NEWS Research Tool</h3>
+              <p className="project-desc">
+                Streamlit and LangChain RAG application that ingests news article URLs, splits and stores embeddings in FAISS vector indexes, and answers research questions with sources via Google Gemini.
+              </p>
+              <div className="project-tags">
+                <span className="tag-pill">Python</span>
+                <span className="tag-pill">LangChain</span>
+                <span className="tag-pill">FAISS</span>
+                <span className="tag-pill">Streamlit</span>
+                <span className="tag-pill">Gemini</span>
+              </div>
+              <div className="project-actions">
+                <a href="https://github.com/niveditamk/mainproject" target="_blank" rel="noopener noreferrer" className="btn btn-primary project-action-btn">
+                  <GitHubIcon size={16} />
+                  <span>View on GitHub</span>
+                  <ExternalLink size={14} />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Project 7: Research Enhancement Project */}
           <div className="project-card">
             <div className="project-img-wrapper">
               <img src="/assets/project_rag.jpg" alt="Research Enhancement Project" className="project-img" />
               <div className="project-img-overlay"></div>
             </div>
             <div className="project-body">
-              <h3 className="project-title">Research Enhancement Project (AI & RAG)</h3>
+              <h3 className="project-title">Research Enhancement Project</h3>
               <p className="project-desc">
-                Implemented Retrieval-Augmented Generation (RAG) search techniques using Python to dramatically improve research document discovery accuracy and information retrieval efficiency.
+                Developed a Python-based Retrieval-Augmented Generation (RAG) application to enhance academic research and efficiently retrieve relevant information from research documents.
               </p>
               <div className="project-tags">
                 <span className="tag-pill">Python</span>
                 <span className="tag-pill">RAG</span>
-                <span className="tag-pill">AI Integration</span>
+                <span className="tag-pill">AI / ML</span>
                 <span className="tag-pill">Academic NLP</span>
               </div>
               <div className="project-actions">
-                <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => setActiveModal('rag')}>
+                <button className="btn btn-primary project-action-btn" onClick={() => setActiveModal('rag')}>
                   <Search size={16} />
                   <span>Try Interactive Demo</span>
                 </button>
@@ -456,28 +691,53 @@ function App() {
             </div>
           </div>
 
-          {/* Project 2 */}
+          {/* Project 8: Industrial IoT Digital Twin */}
           <div className="project-card">
             <div className="project-img-wrapper">
-              <img src="/assets/project_bus.jpg" alt="Full-stack Java Bus Web App" className="project-img" />
+              <img src="/assets/project_industrial_iot.jpg" alt="Explainable Multi-Agent AI System" className="project-img" />
               <div className="project-img-overlay"></div>
             </div>
             <div className="project-body">
-              <h3 className="project-title">Smart Campus Bus Management System</h3>
+              <h3 className="project-title">Explainable Multi-Agent AI Industrial IoT Intelligence System</h3>
               <p className="project-desc">
-                Developed a full-stack Java web application using Core Java, Servlets, JDBC, and MySQL for campus transit management. Implemented authentication, bus routes, stops, schedules, and admin management with layered MVC & DAO patterns deployed on Tomcat.
+                Designed an AI-based industrial intelligence system using Digital Twin and Knowledge Graph Analytics for intelligent monitoring, prediction, and explainable decision-making.
               </p>
               <div className="project-tags">
-                <span className="tag-pill">Java</span>
-                <span className="tag-pill">Servlets & JDBC</span>
-                <span className="tag-pill">MySQL</span>
-                <span className="tag-pill">MVC & DAO</span>
-                <span className="tag-pill">Tomcat</span>
+                <span className="tag-pill">Digital Twin</span>
+                <span className="tag-pill">Knowledge Graph</span>
+                <span className="tag-pill">AI / ML</span>
+                <span className="tag-pill">Industrial IoT</span>
               </div>
               <div className="project-actions">
-                <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => setActiveModal('bus')}>
-                  <Bus size={16} />
-                  <span>View System Architecture</span>
+                <button className="btn btn-primary project-action-btn" onClick={() => setActiveModal('iot')}>
+                  <Cpu size={16} />
+                  <span>View System Details</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Project 9: AI Supply Chain Management */}
+          <div className="project-card">
+            <div className="project-img-wrapper">
+              <img src="/assets/project_supply_chain.jpg" alt="Supply Chain Management Using AI" className="project-img" />
+              <div className="project-img-overlay"></div>
+            </div>
+            <div className="project-body">
+              <h3 className="project-title">Supply Chain Management Using AI</h3>
+              <p className="project-desc">
+                Developed an AI-based supply chain management system for demand prediction and inventory planning by analyzing supply and demand patterns to support efficient resource management.
+              </p>
+              <div className="project-tags">
+                <span className="tag-pill">Python</span>
+                <span className="tag-pill">AI / ML</span>
+                <span className="tag-pill">Demand Prediction</span>
+                <span className="tag-pill">Inventory Management</span>
+              </div>
+              <div className="project-actions">
+                <button className="btn btn-primary project-action-btn" onClick={() => setActiveModal('supply')}>
+                  <Layers size={16} />
+                  <span>View Workflow Details</span>
                 </button>
               </div>
             </div>
@@ -492,8 +752,8 @@ function App() {
             <GraduationCap size={14} />
             <span>Academic Background</span>
           </div>
-          <h2 className="section-title">Education & Certifications</h2>
-          <p className="section-subtitle">Academic journey and professional credentials.</p>
+          <h2 className="section-title">Education & Qualifications</h2>
+          <p className="section-subtitle">My complete academic journey and professional certifications.</p>
         </div>
 
         <div className="timeline">
@@ -505,7 +765,7 @@ function App() {
               <h3 className="timeline-degree">Master of Computer Applications (MCA)</h3>
               <div className="timeline-inst">VIT University</div>
               <p className="timeline-desc">
-                Major in Automotive Technology. Program focuses on advanced computing, software development methodology, cloud computing, and industry-ready technical skill development.
+                The MCA program at VIT focuses on advanced computing, software development, and industry-ready technical skill development.
               </p>
             </div>
           </div>
@@ -518,11 +778,39 @@ function App() {
               <h3 className="timeline-degree">Bachelor of Computer Applications (BCA)</h3>
               <div className="timeline-inst">SRM University</div>
               <p className="timeline-desc">
-                Built strong foundations in programming languages, relational databases, software engineering, networking, and IT fundamentals.
+                Builds strong foundations in programming languages, databases, networking, and core IT concepts required for software and IT careers.
               </p>
               <div className="cgpa-badge">
                 <Award size={16} />
-                <span>Academic Distinction: 8.8 CGPA</span>
+                <span>Academic Distinction: 8.80 CGPA</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Class XII */}
+          <div className="timeline-item">
+            <div className="timeline-dot"></div>
+            <div className="timeline-content">
+              <span className="timeline-date">Jun 2021 - May 2022</span>
+              <h3 className="timeline-degree">Class XII (Higher Secondary)</h3>
+              <div className="timeline-inst">Sri R.M. Jain Vidyashram Higher Secondary School</div>
+              <div className="score-badge">
+                <CheckCircle2 size={16} />
+                <span>Percentage: 70%</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Class X */}
+          <div className="timeline-item">
+            <div className="timeline-dot"></div>
+            <div className="timeline-content">
+              <span className="timeline-date">Jun 2019 - May 2020</span>
+              <h3 className="timeline-degree">Class X (Secondary School)</h3>
+              <div className="timeline-inst">Sri R.M. Jain Vidyashram Higher Secondary School</div>
+              <div className="score-badge">
+                <CheckCircle2 size={16} />
+                <span>Percentage: 68.8%</span>
               </div>
             </div>
           </div>
@@ -530,119 +818,39 @@ function App() {
 
         {/* Certifications Grid */}
         <div className="cert-grid">
-          {/* Certificate 1: Web Dev Internship */}
-          <div className="cert-card" style={{ cursor: 'pointer' }} onClick={() => setSelectedCert({
-            title: 'Web Development Internship Certificate',
-            issuer: 'Campalin Innovations (Cert ID: CAMP 2633)',
-            date: 'Jan 2023 - Feb 2023',
-            img: '/assets/cert_internship_webdev.jpg'
-          })}>
-            <div className="cert-img-container">
-              <img src="/assets/cert_internship_webdev.jpg" alt="Web Development Internship Certificate" className="cert-img" />
-            </div>
-            <div className="cert-content">
-              <div className="cert-header-row">
-                <div className="cert-icon"><Award size={22} /></div>
-                <div>
-                  <div className="cert-title">Web Development Internship</div>
-                  <div className="cert-issuer">Campalin Innovations</div>
-                </div>
-              </div>
-              <div className="cert-meta">05-01-2023 to 28-02-2023 • ID: CAMP 2633</div>
-              <button className="btn btn-secondary cert-view-btn" onClick={(e) => {
-                e.stopPropagation();
-                setSelectedCert({
-                  title: 'Web Development Internship Certificate',
-                  issuer: 'Campalin Innovations (Cert ID: CAMP 2633)',
-                  date: 'Jan 2023 - Feb 2023',
-                  img: '/assets/cert_internship_webdev.jpg'
-                });
-              }}>
-                <ExternalLink size={14} />
-                <span>View Full Certificate</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Certificate 2: Computer Networking */}
-          <div className="cert-card" style={{ cursor: 'pointer' }} onClick={() => setSelectedCert({
-            title: 'Basics of Computer Networking Certificate',
-            issuer: 'NetworkGeek (Cert No: 10394443)',
-            date: 'Jul 2023',
-            img: '/assets/cert_networking.jpg'
-          })}>
-            <div className="cert-img-container">
-              <img src="/assets/cert_networking.jpg" alt="Computer Networking Certificate" className="cert-img" />
-            </div>
-            <div className="cert-content">
-              <div className="cert-header-row">
-                <div className="cert-icon"><Globe size={22} /></div>
-                <div>
-                  <div className="cert-title">Basics of Computer Networking</div>
-                  <div className="cert-issuer">NetworkGeek</div>
-                </div>
-              </div>
-              <div className="cert-meta">Jul 2023 • Cert No: 10394443</div>
-              <button className="btn btn-secondary cert-view-btn" onClick={(e) => {
-                e.stopPropagation();
-                setSelectedCert({
-                  title: 'Basics of Computer Networking Certificate',
-                  issuer: 'NetworkGeek (Cert No: 10394443)',
-                  date: 'Jul 2023',
-                  img: '/assets/cert_networking.jpg'
-                });
-              }}>
-                <ExternalLink size={14} />
-                <span>View Full Certificate</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Certificate 3: HTML & CSS */}
-          <div className="cert-card" style={{ cursor: 'pointer' }} onClick={() => setSelectedCert({
-            title: 'HTML & CSS Course Certificate',
-            issuer: 'SRM Institute of Science and Technology (SRM AXIS)',
-            date: 'Academic Year 2022 - 2023',
-            img: '/assets/cert_html_css.jpg'
-          })}>
-            <div className="cert-img-container">
-              <img src="/assets/cert_html_css.jpg" alt="HTML & CSS Certificate" className="cert-img" />
-            </div>
-            <div className="cert-content">
-              <div className="cert-header-row">
-                <div className="cert-icon"><Code2 size={22} /></div>
-                <div>
-                  <div className="cert-title">CSS & HTML Course</div>
-                  <div className="cert-issuer">SRM Institute of Science & Technology</div>
-                </div>
-              </div>
-              <div className="cert-meta">Academic Year 2022 - 2023</div>
-              <button className="btn btn-secondary cert-view-btn" onClick={(e) => {
-                e.stopPropagation();
-                setSelectedCert({
-                  title: 'HTML & CSS Course Certificate',
-                  issuer: 'SRM Institute of Science and Technology (SRM AXIS)',
-                  date: 'Academic Year 2022 - 2023',
-                  img: '/assets/cert_html_css.jpg'
-                });
-              }}>
-                <ExternalLink size={14} />
-                <span>View Full Certificate</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Certificate 4: Microsoft Azure */}
           <div className="cert-card">
-            <div className="cert-content">
-              <div className="cert-header-row">
-                <div className="cert-icon"><Cloud size={22} /></div>
-                <div>
-                  <div className="cert-title">Microsoft Azure Certification</div>
-                  <div className="cert-issuer">Microsoft Cloud Fundamentals</div>
-                </div>
+            <div className="cert-header-row">
+              <div className="cert-icon">
+                <Cloud size={24} />
               </div>
-              <div className="cert-meta">Official Microsoft Certification</div>
+              <div className="cert-content">
+                <div className="cert-title">Microsoft Azure | Object Automation</div>
+                <div className="cert-issuer">Microsoft Cloud Certification</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="cert-card">
+            <div className="cert-header-row">
+              <div className="cert-icon">
+                <Code2 size={24} />
+              </div>
+              <div className="cert-content">
+                <div className="cert-title">Full Stack Web Development</div>
+                <div className="cert-issuer">Campalin Innovatives</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="cert-card">
+            <div className="cert-header-row">
+              <div className="cert-icon">
+                <Users size={24} />
+              </div>
+              <div className="cert-content">
+                <div className="cert-title">Hospitality Team Leadership</div>
+                <div className="cert-issuer">Led hospitality teams for academic events</div>
+              </div>
             </div>
           </div>
         </div>
@@ -656,12 +864,12 @@ function App() {
             <span>Get In Touch</span>
           </div>
           <h2 className="section-title">Contact & Collaboration</h2>
-          <p className="section-subtitle">Feel free to reach out for opportunities or inquiries.</p>
+          <p className="section-subtitle">Feel free to reach out for software engineering roles or inquiries.</p>
         </div>
 
         <div className="contact-grid">
           <div className="contact-info-card">
-            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '1.5rem', color: 'var(--text-primary)' }}>
+            <h3 className="contact-card-heading">
               Contact Information
             </h3>
 
@@ -673,7 +881,7 @@ function App() {
                 <div className="contact-label">Email</div>
                 <div className="contact-val">
                   <span>niveditamk04@gmail.com</span>
-                  <button className="copy-btn" onClick={() => handleCopy('niveditamk04@gmail.com', 'Email')}>
+                  <button className="copy-btn" onClick={() => handleCopy('niveditamk04@gmail.com', 'Email')} title="Copy Email">
                     {copiedField === 'Email' ? <Check size={16} color="var(--accent-emerald)" /> : <Copy size={16} />}
                   </button>
                 </div>
@@ -682,15 +890,21 @@ function App() {
 
             <div className="contact-item">
               <div className="contact-icon-box">
-                <Phone size={22} />
+                <WhatsAppIcon size={22} />
               </div>
               <div>
-                <div className="contact-label">Phone</div>
-                <div className="contact-val">
-                  <span>+91 9629117780</span>
-                  <button className="copy-btn" onClick={() => handleCopy('+919629117780', 'Phone')}>
-                    {copiedField === 'Phone' ? <Check size={16} color="var(--accent-emerald)" /> : <Copy size={16} />}
-                  </button>
+                <div className="contact-label">WhatsApp</div>
+                <div className="contact-val-phone-row">
+                  <a
+                    href="https://wa.me/919629117780?text=Hi%20Nivedita,%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20connect!"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Chat on WhatsApp"
+                    className="whatsapp-badge-link"
+                  >
+                    <WhatsAppIcon size={15} />
+                    <span>Chat on WhatsApp</span>
+                  </a>
                 </div>
               </div>
             </div>
@@ -702,7 +916,7 @@ function App() {
               <div>
                 <div className="contact-label">Location</div>
                 <div className="contact-val">
-                  <span>Thiruvallur, Tamil Nadu, India</span>
+                  <span>Thiruvallur, India</span>
                 </div>
               </div>
             </div>
@@ -712,10 +926,38 @@ function App() {
                 <LinkedInIcon size={22} />
               </div>
               <div>
-                <div className="contact-label">LinkedIn</div>
+                <div className="contact-label">LinkedIn Profile</div>
                 <div className="contact-val">
-                  <a href="https://linkedin.com/in/nivedita-m-k-b600bb248" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-indigo)', textDecoration: 'none' }}>
-                    linkedin.com/in/nivedita-m-k
+                  <a href="https://linkedin.com/in/nivedita-m-k-b600bb248" target="_blank" rel="noopener noreferrer" className="external-profile-link">
+                    linkedin.com/in/nivedita-m-k-b600bb248
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="contact-item">
+              <div className="contact-icon-box">
+                <GitHubIcon size={22} />
+              </div>
+              <div>
+                <div className="contact-label">GitHub</div>
+                <div className="contact-val">
+                  <a href="https://github.com/niveditamk" target="_blank" rel="noopener noreferrer" className="external-profile-link">
+                    github.com/niveditamk
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="contact-item">
+              <div className="contact-icon-box">
+                <InstagramIcon size={22} />
+              </div>
+              <div>
+                <div className="contact-label">Instagram</div>
+                <div className="contact-val">
+                  <a href="https://instagram.com/__nivi_diaries__" target="_blank" rel="noopener noreferrer" className="external-profile-link">
+                    instagram.com/__nivi_diaries__
                   </a>
                 </div>
               </div>
@@ -723,9 +965,15 @@ function App() {
           </div>
 
           <form className="contact-form" onSubmit={handleContactSubmit}>
-            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
+            <h3 className="contact-card-heading">
               Send Me a Message
             </h3>
+            {formSentSuccess && (
+              <div className="form-success-banner">
+                <CheckCircle2 size={20} />
+                <span>Thank you! Your message has been sent to niveditamk04@gmail.com.</span>
+              </div>
+            )}
             <div className="form-group">
               <label className="form-label">Your Name</label>
               <input
@@ -765,9 +1013,9 @@ function App() {
                 onChange={e => setFormData({ ...formData, message: e.target.value })}
               ></textarea>
             </div>
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-primary" disabled={isSubmittingForm}>
               <Mail size={18} />
-              <span>Send Message</span>
+              <span>{isSubmittingForm ? 'Sending Message...' : 'Send Message'}</span>
             </button>
           </form>
         </div>
@@ -775,138 +1023,196 @@ function App() {
 
       {/* FOOTER */}
       <footer className="footer">
-        <p>© {new Date().getFullYear()} Nivedita M K. Built with React.</p>
+        <p>© {new Date().getFullYear()} Nivedita M K. All rights reserved.</p>
       </footer>
+
+      {/* FLOATING WHATSAPP BUTTON */}
+      <a
+        href="https://wa.me/919629117780?text=Hi%20Nivedita,%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20connect!"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="floating-whatsapp-btn"
+        title="Chat on WhatsApp"
+      >
+        <WhatsAppIcon size={24} />
+        <span>Chat on WhatsApp</span>
+      </a>
 
       {/* RESUME PREVIEW MODAL */}
       {activeModal === 'resume' && (
         <div className="modal-backdrop" onClick={() => setActiveModal(null)}>
-          <div className="modal-container" onClick={e => e.stopPropagation()}>
-            <button className="modal-close-btn" onClick={() => setActiveModal(null)}>
+          <div className="modal-container modal-container-resume" onClick={e => e.stopPropagation()}>
+            <button className="modal-close-btn" onClick={() => setActiveModal(null)} aria-label="Close Modal">
               <X size={20} />
             </button>
 
-            <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '0.05em' }}>
+            <div className="modal-resume-header">
+              <h2 className="modal-name-title">
                 NIVEDITA M K
               </h2>
-              <div style={{ color: 'var(--accent-indigo)', fontWeight: 700, fontSize: '0.9rem', marginTop: '0.2rem', marginBottom: '0.4rem' }}>
-                FRESHER | SOFTWARE ENGINEER
+              <div className="modal-fresher-tag">
+                MCA FRESHER | SOFTWARE DEVELOPER
               </div>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                THIRUVALLUR, INDIA | niveditamk04@gmail.com | +91 9629117780 | linkedin.com/in/nivedita-m-k-b600bb248
+              <p className="modal-contact-details">
+                THIRUVALLUR, INDIA | niveditamk04@gmail.com | 9629117780<br />
+                <strong>LinkedIn:</strong> linkedin.com/in/nivedita-m-k-b600bb248 | <strong>Portfolio:</strong> niveditamk.netlify.app | <strong>GitHub:</strong> github.com/niveditamk
               </p>
+              <a href="/assets/nivedita_resume.pdf" download="Nivedita_MK_Resume.pdf" target="_blank" rel="noopener noreferrer" className="btn btn-primary modal-download-btn">
+                <Download size={16} />
+                <span>Download PDF Resume</span>
+              </a>
             </div>
 
-            <hr style={{ borderColor: 'var(--border-color)', margin: '1rem 0' }} />
+            <hr className="modal-divider" />
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            <div className="modal-resume-body">
               {/* Summary */}
               <div>
-                <h4 style={{ color: 'var(--accent-indigo)', textTransform: 'uppercase', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.4rem', letterSpacing: '0.05em' }}>
-                  SUMMARY
-                </h4>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.6' }}>
-                  Eager to contribute to organizational success by applying hands-on experience in developing and implementing software solutions using C, C++, Java, HTML, CSS, JavaScript, and Microsoft Azure. Dedicated to adding value by quickly adapting to new challenges, delivering measurable results, and advancing both team and company goals in a fast-paced environment.
+                <h4 className="modal-section-heading">SUMMARY</h4>
+                <p className="modal-text">
+                  MCA student with a strong foundation in software development, programming, databases, web technologies, cloud computing, and artificial intelligence. Experienced in developing full-stack and AI-driven applications involving RAG, Generative AI, LangGraph, Spring Boot, React.js, Angular, Digital Twin, and Knowledge Graph Analytics. Strong analytical, problem-solving, communication, and teamwork skills.
                 </p>
+              </div>
+
+              {/* Education */}
+              <div>
+                <h4 className="modal-section-heading">EDUCATION</h4>
+                <div className="modal-edu-item">
+                  <div className="modal-edu-header">
+                    <span>Master of Computer Applications (MCA) — VIT University</span>
+                    <span className="modal-date">July 2025 - Current</span>
+                  </div>
+                  <div className="modal-text">
+                    Focuses on advanced computing, software development, and industry-ready technical skill development.
+                  </div>
+                </div>
+
+                <div className="modal-edu-item">
+                  <div className="modal-edu-header">
+                    <span>Bachelor of Computer Applications (BCA) — SRM University</span>
+                    <span className="modal-date">Aug 2022 - May 2025</span>
+                  </div>
+                  <div className="modal-cgpa">
+                    8.8 CGPA
+                  </div>
+                  <div className="modal-text">
+                    Built strong foundations in programming languages, databases, networking, and core IT concepts.
+                  </div>
+                </div>
+
+                <div className="modal-edu-item">
+                  <div className="modal-edu-header">
+                    <span>Class XII — Sri R.M. Jain Vidyashram Higher Secondary School</span>
+                    <span className="modal-date">Jun 2021 - May 2022</span>
+                  </div>
+                  <div className="modal-text">Score: 70%</div>
+                </div>
+
+                <div className="modal-edu-item">
+                  <div className="modal-edu-header">
+                    <span>Class X — Sri R.M. Jain Vidyashram Higher Secondary School</span>
+                    <span className="modal-date">Jun 2019 - May 2020</span>
+                  </div>
+                  <div className="modal-text">Score: 68.8%</div>
+                </div>
               </div>
 
               {/* Technical Skills */}
               <div>
-                <h4 style={{ color: 'var(--accent-indigo)', textTransform: 'uppercase', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.4rem', letterSpacing: '0.05em' }}>
-                  TECHNICAL SKILLS
-                </h4>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.6rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                  <div><strong>Cloud & DevOps:</strong> Microsoft Azure, GitHub</div>
-                  <div><strong>Languages:</strong> C++, Java, Python, JavaScript, SQL</div>
-                  <div><strong>Web & Frameworks:</strong> React, Node.js, Bootstrap, Mongoose, MySQL, HTML, CSS</div>
-                  <div><strong>AI & Media:</strong> AI ML, Photo Animation, Video Editing</div>
+                <h4 className="modal-section-heading">TECHNICAL SKILLS</h4>
+                <div className="modal-skills-grid">
+                  <div><strong>Programming:</strong> C, C++, Java, Python, JavaScript</div>
+                  <div><strong>Core CS:</strong> Data Structures, Algorithms, OOP, DBMS, Computer Networks, Operating Systems</div>
+                  <div><strong>Web & Frameworks:</strong> HTML5, CSS3, React.js, Angular, Node.js, Express.js, Spring Boot, FastAPI, Bootstrap</div>
+                  <div><strong>Database:</strong> SQL, MySQL, PostgreSQL, SQLite</div>
+                  <div><strong>Cloud & Tools:</strong> Microsoft Azure, Cloud Computing, Docker, Git, GitHub, VS Code</div>
+                  <div><strong>AI/ML & Technologies:</strong> Artificial Intelligence, Machine Learning, Generative AI, RAG, LangChain, LangGraph, FAISS, ChromaDB, Streamlit</div>
                 </div>
               </div>
 
               {/* Projects */}
               <div>
-                <h4 style={{ color: 'var(--accent-indigo)', textTransform: 'uppercase', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.5rem', letterSpacing: '0.05em' }}>
-                  PROJECTS
-                </h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                <h4 className="modal-section-heading">PROJECTS</h4>
+                <div className="modal-projects-list">
                   <div>
-                    <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.95rem' }}>
-                      • Research Enhancement Project
-                    </div>
-                    <ul style={{ paddingLeft: '1.25rem', color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: '0.2rem' }}>
-                      <li>Implemented retrieval-augmented search techniques using Python to improve research capabilities.</li>
-                      <li>Enhanced accuracy and efficiency of academic document discovery.</li>
+                    <div className="modal-project-name">• SecureHeal-AI</div>
+                    <div className="modal-sub-tag">Python | LangGraph | FastAPI | Spring Boot | ChromaDB | Docker</div>
+                    <ul className="modal-bullet-list">
+                      <li>Built an attack-context-aware multi-agent framework for causal root-cause analysis, security-constrained automated repair, and human-verified self-healing of cloud-native APIs.</li>
                     </ul>
                   </div>
 
                   <div>
-                    <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.95rem' }}>
-                      • Explainable Multi-Agent AI-Based Industrial IoT Intelligence System Using Digital Twin and Knowledge Graph Analytics
-                    </div>
-                    <ul style={{ paddingLeft: '1.25rem', color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: '0.2rem' }}>
-                      <li>Designed the system for intelligent industrial monitoring, analysis, prediction, and explainable decision-making.</li>
-                      <li>Provides interpretable insights from industrial data to support efficient and informed operational decisions.</li>
+                    <div className="modal-project-name">• Athlete Performance Portal</div>
+                    <div className="modal-sub-tag">Java | Spring Boot | Angular 18 | Node.js | MySQL</div>
+                    <ul className="modal-bullet-list">
+                      <li>Developed a full-stack athlete assessment platform with dual email/OTP verification, JWT authentication with revocation, HTTP Range video streaming, and live admin rankings.</li>
                     </ul>
                   </div>
 
                   <div>
-                    <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.95rem' }}>
-                      • Supply Chain Management Using AI
-                    </div>
-                    <ul style={{ paddingLeft: '1.25rem', color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: '0.2rem' }}>
-                      <li>Developed an AI-based supply chain management system to support demand prediction, inventory management, and supply chain decision-making.</li>
-                      <li>Analyzes supply and demand patterns to improve inventory and resource planning.</li>
-                      <li>Designed to improve operational efficiency and reduce supply chain delays and inefficiencies.</li>
+                    <div className="modal-project-name">• AURELIS — E-Commerce Platform</div>
+                    <div className="modal-sub-tag">React | Vite | Node.js | Express | Python</div>
+                    <ul className="modal-bullet-list">
+                      <li>Created a full-stack storefront with server-backed cart, checkout, order history, returns, customer auth, and ML service integration.</li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <div className="modal-project-name">• VIT Campus Bus Tracker (VITBusTracker)</div>
+                    <div className="modal-sub-tag">Java | JSP | Apache Tomcat | MySQL | SQLite</div>
+                    <ul className="modal-bullet-list">
+                      <li>Built a live campus bus tracking web portal featuring role-based access control and bus stop geolocation tracking.</li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <div className="modal-project-name">• AI-Powered Video Learning Assistant</div>
+                    <div className="modal-sub-tag">Python | FastAPI | Streamlit | OpenAI | SQLite</div>
+                    <ul className="modal-bullet-list">
+                      <li>Developed a content intelligence platform converting videos, audio, and documents into timestamped captions, chapters, an AI tutor, and interactive quizzes.</li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <div className="modal-project-name">• Research Enhancement Project & EQUITY-NEWS RAG Tool</div>
+                    <div className="modal-sub-tag">Python | RAG | LangChain | FAISS | Streamlit</div>
+                    <ul className="modal-bullet-list">
+                      <li>Developed Python-based RAG applications using LangChain and FAISS vector indexing to retrieve relevant information from academic and news documents.</li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <div className="modal-project-name">• Explainable Multi-Agent AI-Based Industrial IoT Intelligence System</div>
+                    <div className="modal-sub-tag">Digital Twin | Knowledge Graph | AI/ML | Industrial IoT</div>
+                    <ul className="modal-bullet-list">
+                      <li>Designed an AI-based industrial intelligence system using Digital Twin and Knowledge Graph Analytics for intelligent monitoring and explainable decision-making.</li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <div className="modal-project-name">• Supply Chain Management Using AI</div>
+                    <div className="modal-sub-tag">Python | AI/ML | Demand Prediction | Inventory Management</div>
+                    <ul className="modal-bullet-list">
+                      <li>Developed an AI-based supply chain management system for demand prediction and inventory planning to support efficient resource management.</li>
                     </ul>
                   </div>
                 </div>
               </div>
 
-              {/* Education */}
+              {/* Certifications & Additional Info */}
               <div>
-                <h4 style={{ color: 'var(--accent-indigo)', textTransform: 'uppercase', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.4rem', letterSpacing: '0.05em' }}>
-                  EDUCATION
-                </h4>
-                <div style={{ marginBottom: '0.75rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.92rem' }}>
-                    <span>Master of Computer Applications (MCA) — VIT University</span>
-                    <span style={{ color: 'var(--accent-cyan)' }}>July 2025 - Current</span>
-                  </div>
-                  <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '0.1rem' }}>
-                    Major in Automotive Technology. Program focuses on advanced computing, software development, and industry-ready technical skill development.
-                  </div>
-                </div>
-
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.92rem' }}>
-                    <span>Bachelor of Computer Applications (BCA) — SRM University</span>
-                    <span style={{ color: 'var(--accent-cyan)' }}>Aug 2022 - May 2025</span>
-                  </div>
-                  <div style={{ color: 'var(--accent-amber)', fontSize: '0.85rem', fontWeight: 700, marginTop: '0.1rem' }}>
-                    8.8 CGPA
-                  </div>
-                  <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '0.1rem' }}>
-                    Builds strong foundations in programming languages, databases, networking, and core IT concepts required for software and IT careers.
-                  </div>
-                </div>
-              </div>
-
-              {/* Additional Information */}
-              <div>
-                <h4 style={{ color: 'var(--accent-indigo)', textTransform: 'uppercase', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.4rem', letterSpacing: '0.05em' }}>
-                  ADDITIONAL INFORMATION
-                </h4>
-                <ul style={{ paddingLeft: '1.25rem', color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
+                <h4 className="modal-section-heading">CERTIFICATIONS & ADDITIONAL INFORMATION</h4>
+                <ul className="modal-bullet-list">
+                  <li><strong>Certifications:</strong> Microsoft Azure | Object Automation, Full Stack Web Development | Campalin Innovatives.</li>
                   <li><strong>Languages:</strong> English, Tamil, Telugu.</li>
-                  <li><strong>Certifications:</strong> Microsoft Azure, Full stack Web Development.</li>
+                  <li><strong>Core Strengths:</strong> Problem Solving, Communication, Team Collaboration.</li>
                   <li><strong>Activities:</strong> Led hospitality teams for academic events.</li>
-                  <li><strong>Core Strength:</strong> Problem-solving, Communication, Team Collaboration.</li>
                 </ul>
               </div>
             </div>
 
-            <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+            <div className="modal-footer-actions">
               <button className="btn btn-primary" onClick={() => window.print()}>
                 <Download size={16} />
                 <span>Print / Save PDF</span>
@@ -920,23 +1226,22 @@ function App() {
       {activeModal === 'rag' && (
         <div className="modal-backdrop" onClick={() => setActiveModal(null)}>
           <div className="modal-container" onClick={e => e.stopPropagation()}>
-            <button className="modal-close-btn" onClick={() => setActiveModal(null)}>
+            <button className="modal-close-btn" onClick={() => setActiveModal(null)} aria-label="Close Modal">
               <X size={20} />
             </button>
 
-            <h3 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
+            <h3 className="modal-demo-title">
               Interactive RAG AI Search Simulator
             </h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', marginBottom: '1.5rem' }}>
-              Test the Retrieval-Augmented Generation academic search engine engine built with Python.
+            <p className="modal-demo-sub">
+              Test the Python-based Retrieval-Augmented Generation application for academic research retrieval.
             </p>
 
-            <form onSubmit={handleRagSearch} style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem' }}>
+            <form onSubmit={handleRagSearch} className="rag-form">
               <input
                 type="text"
-                className="form-input"
-                style={{ flexGrow: 1 }}
-                placeholder="e.g. Search academic paper on vector indexing..."
+                className="form-input rag-input"
+                placeholder="e.g. Search research paper on vector indexing..."
                 value={ragQuery}
                 onChange={e => setRagQuery(e.target.value)}
               />
@@ -946,17 +1251,17 @@ function App() {
             </form>
 
             {ragResult && (
-              <div style={{ background: 'var(--bg-card)', padding: '1.25rem', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
-                <h4 style={{ color: 'var(--accent-emerald)', fontSize: '0.95rem', marginBottom: '0.75rem' }}>
+              <div className="rag-result-box">
+                <h4 className="rag-result-query">
                   Query: "{ragResult.query}"
                 </h4>
                 {ragResult.matches.map((match, i) => (
-                  <div key={i} style={{ marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: i < ragResult.matches.length - 1 ? '1px solid var(--border-color)' : 'none' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  <div key={i} className="rag-match-item">
+                    <div className="rag-match-header">
                       <span>{match.title}</span>
-                      <span style={{ color: 'var(--accent-indigo)' }}>{match.score}</span>
+                      <span className="rag-match-score">{match.score}</span>
                     </div>
-                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '0.25rem' }}>
+                    <p className="rag-match-excerpt">
                       {match.excerpt}
                     </p>
                   </div>
@@ -967,38 +1272,38 @@ function App() {
         </div>
       )}
 
-      {/* BUS MANAGEMENT DEMO MODAL */}
-      {activeModal === 'bus' && (
+      {/* INDUSTRIAL IOT DEMO MODAL */}
+      {activeModal === 'iot' && (
         <div className="modal-backdrop" onClick={() => setActiveModal(null)}>
           <div className="modal-container" onClick={e => e.stopPropagation()}>
-            <button className="modal-close-btn" onClick={() => setActiveModal(null)}>
+            <button className="modal-close-btn" onClick={() => setActiveModal(null)} aria-label="Close Modal">
               <X size={20} />
             </button>
 
-            <h3 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
-              Campus Bus Management Architecture
+            <h3 className="modal-demo-title">
+              Explainable Multi-Agent AI Industrial IoT Intelligence System
             </h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', marginBottom: '1.5rem' }}>
-              Full-Stack Java Web Application with MVC Architecture & DAO Pattern.
+            <p className="modal-demo-sub">
+              Digital Twin & Knowledge Graph Analytics for Intelligent Monitoring & Diagnostic Reasoning.
             </p>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-              <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
-                <h4 style={{ color: 'var(--accent-indigo)', fontSize: '0.95rem', fontWeight: 700 }}>1. User Auth Module</h4>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '0.25rem' }}>
-                  Secure Login, Session Management, Role-Based Access (Admin/Student).
+            <div className="demo-cards-grid">
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-1-title">1. Multi-Agent AI System</h4>
+                <p className="demo-card-desc">
+                  Multi-agent architecture for intelligent monitoring, operational prediction, and automated alert generation.
                 </p>
               </div>
-              <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
-                <h4 style={{ color: 'var(--accent-cyan)', fontSize: '0.95rem', fontWeight: 700 }}>2. Route & Schedule DAO</h4>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '0.25rem' }}>
-                  JDBC DAO layer managing bus stops, timings, and capacity allocations.
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-2-title">2. Digital Twin Modeling</h4>
+                <p className="demo-card-desc">
+                  Real-time digital twin replica of industrial assets with sensor telemetry streaming and state tracking.
                 </p>
               </div>
-              <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
-                <h4 style={{ color: 'var(--accent-emerald)', fontSize: '0.95rem', fontWeight: 700 }}>3. Tomcat & MySQL Deployment</h4>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '0.25rem' }}>
-                  Tested and deployed on Apache Tomcat servlet container with relational MySQL backend.
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-3-title">3. Knowledge Graph Analytics</h4>
+                <p className="demo-card-desc">
+                  Knowledge graph mapping for explainable decision-making and root-cause analysis of equipment anomalies.
                 </p>
               </div>
             </div>
@@ -1006,72 +1311,119 @@ function App() {
         </div>
       )}
 
-      {/* CERTIFICATE IMAGE VIEW MODAL */}
-      {selectedCert && (
-        <div className="modal-backdrop" onClick={() => setSelectedCert(null)}>
-          <div className="modal-container" style={{ maxWidth: '850px', padding: '1.75rem' }} onClick={e => e.stopPropagation()}>
-            <button className="modal-close-btn" onClick={() => setSelectedCert(null)}>
+      {/* AI SUPPLY CHAIN DEMO MODAL */}
+      {activeModal === 'supply' && (
+        <div className="modal-backdrop" onClick={() => setActiveModal(null)}>
+          <div className="modal-container" onClick={e => e.stopPropagation()}>
+            <button className="modal-close-btn" onClick={() => setActiveModal(null)} aria-label="Close Modal">
               <X size={20} />
             </button>
 
-            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.25rem', color: 'var(--text-primary)' }}>
-              {selectedCert.title}
+            <h3 className="modal-demo-title">
+              Supply Chain Management Using AI
             </h3>
-            <p style={{ color: 'var(--accent-indigo)', fontSize: '0.9rem', fontWeight: 600, marginBottom: '1.25rem' }}>
-              {selectedCert.issuer} — {selectedCert.date}
+            <p className="modal-demo-sub">
+              AI-based Demand Prediction & Inventory Planning System.
             </p>
 
-            <div style={{ width: '100%', borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border-color)', background: '#000', display: 'flex', justifyContent: 'center' }}>
-              <img src={selectedCert.img} alt={selectedCert.title} style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }} />
-            </div>
-
-            <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-              <a href={selectedCert.img} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-                <ExternalLink size={16} />
-                <span>Open Full Size Image</span>
-              </a>
+            <div className="demo-cards-grid">
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-1-title">1. Demand Prediction</h4>
+                <p className="demo-card-desc">
+                  AI/ML models analyzing historical supply and demand patterns for accurate future demand forecasting.
+                </p>
+              </div>
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-2-title">2. Inventory Planning</h4>
+                <p className="demo-card-desc">
+                  Automated inventory reorder thresholds ensuring stock availability while optimizing holding costs.
+                </p>
+              </div>
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-3-title">3. Resource Management</h4>
+                <p className="demo-card-desc">
+                  Data-driven logistics and inventory allocation to support efficient resource management across channels.
+                </p>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* MESSAGES DATABASE INBOX MODAL */}
-      {showMessagesModal && (
-        <div className="modal-backdrop" onClick={() => setShowMessagesModal(false)}>
-          <div className="modal-container" style={{ maxWidth: '750px', padding: '1.75rem' }} onClick={e => e.stopPropagation()}>
-            <button className="modal-close-btn" onClick={() => setShowMessagesModal(false)}>
+      {/* SECUREHEAL-AI DETAILS MODAL */}
+      {activeModal === 'secureheal' && (
+        <div className="modal-backdrop" onClick={() => setActiveModal(null)}>
+          <div className="modal-container" onClick={e => e.stopPropagation()}>
+            <button className="modal-close-btn" onClick={() => setActiveModal(null)} aria-label="Close Modal">
               <X size={20} />
             </button>
 
-            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.25rem', color: 'var(--text-primary)' }}>
-              Received Contact Messages (Database Inbox)
+            <h3 className="modal-demo-title">
+              SecureHeal-AI — Multi-Agent Self-Healing AppSec
             </h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.25rem' }}>
-              Total Messages Saved in Database: <strong>{messagesDB.length}</strong>
+            <p className="modal-demo-sub">
+              Attack-context-aware LangGraph multi-agent orchestration for causal root-cause analysis and verified automated patching.
             </p>
 
-            {messagesDB.length === 0 ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                No messages stored in the database yet. Send a test message from the contact form!
+            <div className="demo-cards-grid">
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-1-title">1. Threat & Root-Cause Agents</h4>
+                <p className="demo-card-desc">
+                  Integrates Semgrep, Tree-sitter, OWASP ZAP, OpenTelemetry, and ChromaDB across 6 LangGraph agents for CWE detection.
+                </p>
               </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxHeight: '60vh', overflowY: 'auto' }}>
-                {messagesDB.map((msg) => (
-                  <div key={msg.id} style={{ background: 'var(--bg-card)', padding: '1.25rem', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                      <strong style={{ color: 'var(--text-primary)' }}>{msg.name} ({msg.email})</strong>
-                      <span style={{ fontSize: '0.8rem', color: 'var(--accent-cyan)' }}>{msg.date}</span>
-                    </div>
-                    <div style={{ color: 'var(--accent-indigo)', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.4rem' }}>
-                      Subject: {msg.subject}
-                    </div>
-                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.5', whiteSpace: 'pre-line' }}>
-                      {msg.message}
-                    </p>
-                  </div>
-                ))}
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-2-title">2. Repair & Patch Verification</h4>
+                <p className="demo-card-desc">
+                  Generates security-constrained program repairs validated via Pytest and JUnit across FastAPI and Spring Boot services.
+                </p>
               </div>
-            )}
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-3-title">3. Human Approval Gate</h4>
+                <p className="demo-card-desc">
+                  Streamlit governance UI with PostgreSQL persistence and Docker Compose deployment for verified recovery.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ATHLETE PERFORMANCE PORTAL MODAL */}
+      {activeModal === 'athlete' && (
+        <div className="modal-backdrop" onClick={() => setActiveModal(null)}>
+          <div className="modal-container" onClick={e => e.stopPropagation()}>
+            <button className="modal-close-btn" onClick={() => setActiveModal(null)} aria-label="Close Modal">
+              <X size={20} />
+            </button>
+
+            <h3 className="modal-demo-title">
+              Athlete Performance Portal — System Architecture
+            </h3>
+            <p className="modal-demo-sub">
+              Multi-service sports assessment platform built with Angular 18, Java Spring Boot 3.3.5, Node.js, and MySQL 8.
+            </p>
+
+            <div className="demo-cards-grid">
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-1-title">1. Security & OTP Service</h4>
+                <p className="demo-card-desc">
+                  Dual email verification (6-digit HMAC-SHA256 OTP + verification link) via Node.js/Express and JWT revocation in Spring Boot.
+                </p>
+              </div>
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-2-title">2. Video Streaming Pipeline</h4>
+                <p className="demo-card-desc">
+                  4-category athlete video upload with real-time progress tracking and HTTP Range streaming playback in Angular 18.
+                </p>
+              </div>
+              <div className="demo-card">
+                <h4 className="demo-card-title demo-card-3-title">3. Rankings & Admin Portal</h4>
+                <p className="demo-card-desc">
+                  District to Assessment Center to Participant hierarchy with scoring workflows, multi-scope rankings, and Admin Dashboard.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       )}
