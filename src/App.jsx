@@ -93,6 +93,23 @@ function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Scroll Reveal Animation for Futuristic Sections
+  useEffect(() => {
+    const targets = document.querySelectorAll('.reveal-section');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
@@ -371,7 +388,7 @@ function App() {
       </header>
 
       {/* ABOUT SECTION */}
-      <section id="about" className="section">
+      <section id="about" className="section reveal-section">
         <div className="section-title-wrapper">
           <div className="section-tag">
             <Sparkles size={14} />
@@ -425,7 +442,7 @@ function App() {
       </section>
 
       {/* SKILLS SECTION */}
-      <section id="skills" className="section">
+      <section id="skills" className="section reveal-section">
         <div className="section-title-wrapper">
           <div className="section-tag">
             <Cpu size={14} />
@@ -465,7 +482,7 @@ function App() {
       </section>
 
       {/* PROJECTS SECTION */}
-      <section id="projects" className="section">
+      <section id="projects" className="section reveal-section">
         <div className="section-title-wrapper">
           <div className="section-tag">
             <Briefcase size={14} />
@@ -746,7 +763,7 @@ function App() {
       </section>
 
       {/* EDUCATION & TIMELINE */}
-      <section id="education" className="section">
+      <section id="education" className="section reveal-section">
         <div className="section-title-wrapper">
           <div className="section-tag">
             <GraduationCap size={14} />
@@ -857,7 +874,7 @@ function App() {
       </section>
 
       {/* CONTACT SECTION */}
-      <section id="contact" className="section">
+      <section id="contact" className="section reveal-section">
         <div className="section-title-wrapper">
           <div className="section-tag">
             <Mail size={14} />
