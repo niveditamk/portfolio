@@ -34,7 +34,7 @@ export default function ParticleBackground() {
       vx: (Math.random() - 0.5) * 0.25,
       vy: (Math.random() - 0.5) * 0.25,
       radius: 1.3 + Math.random() * 1.8,
-      hue: idx % 3 === 0 ? '34, 211, 238' : idx % 2 === 0 ? '192, 132, 252' : '168, 85, 247',
+      hue: idx % 3 === 0 ? '251, 113, 133' : idx % 2 === 0 ? '244, 63, 94' : '239, 68, 68',
     }));
 
     const onResize = () => {
@@ -92,7 +92,7 @@ export default function ParticleBackground() {
           const distSq = dx * dx + dy * dy;
           if (distSq < 15500) {
             const lineAlpha = (1 - distSq / 15500) * 0.16 * Math.min(a.alpha, b.alpha);
-            ctx.strokeStyle = `rgba(168, 85, 247, ${lineAlpha.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(239, 68, 68, ${lineAlpha.toFixed(3)})`;
             ctx.lineWidth = 0.8;
             ctx.beginPath();
             ctx.moveTo(a.sx, a.sy);
