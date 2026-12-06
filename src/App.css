@@ -35,7 +35,7 @@
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 0%, rgba(185, 28, 28, 0.12) 0%, rgba(6, 2, 3, 0) 60%);
+  background: radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.05) 0%, rgba(0, 0, 0, 0) 55%);
 }
 
 .ambient-bg::before {
@@ -43,8 +43,8 @@
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(239, 68, 68, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(239, 68, 68, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(ellipse 85% 75% at 50% 30%, #000 35%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 30%, #000 35%, transparent 100%);
@@ -53,8 +53,8 @@
 .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(115px);
-  opacity: 0.22;
+  filter: blur(130px);
+  opacity: 0.06;
   transition: all 0.5s ease;
   animation: orbDrift 18s ease-in-out infinite;
 }
@@ -62,28 +62,28 @@
 .orb-1 {
   top: -12%;
   left: 15%;
-  width: 520px;
-  height: 520px;
+  width: 480px;
+  height: 480px;
   background: #dc2626;
 }
 
 .orb-2 {
   top: 38%;
   right: -12%;
-  width: 600px;
-  height: 600px;
-  background: #fb7185;
-  opacity: 0.14;
+  width: 520px;
+  height: 520px;
+  background: #991b1b;
+  opacity: 0.05;
   animation-delay: -6s;
 }
 
 .orb-3 {
   bottom: -12%;
   left: 8%;
-  width: 560px;
-  height: 560px;
+  width: 500px;
+  height: 500px;
   background: #b91c1c;
-  opacity: 0.16;
+  opacity: 0.05;
   animation-delay: -12s;
 }
 
@@ -486,23 +486,23 @@
   max-width: 360px;
   aspect-ratio: 3 / 4;
   border-radius: 28px;
-  padding: 6px;
-  background: linear-gradient(135deg, #b91c1c 0%, #ef4444 35%, #f43f5e 65%, #fb7185 100%);
+  padding: 4px;
+  background: linear-gradient(135deg, #ef4444 0%, #991b1b 50%, #27272a 100%);
   background-size: 200% 200%;
   animation: gradientFlow 6s ease infinite;
-  box-shadow: 0 12px 48px -8px rgba(239, 68, 68, 0.55), 0 0 35px rgba(244, 63, 94, 0.22);
+  box-shadow: 0 12px 44px -8px rgba(239, 68, 68, 0.35), 0 0 24px rgba(0, 0, 0, 0.9);
   z-index: 1;
 }
 
 .hero-avatar-container::before {
   content: '';
   position: absolute;
-  top: -24px;
-  left: -24px;
-  width: 200px;
-  height: 200px;
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.85) 0%, rgba(185, 28, 28, 0.5) 60%, transparent 100%);
-  filter: blur(34px);
+  top: -18px;
+  left: -18px;
+  width: 170px;
+  height: 170px;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.36) 0%, rgba(185, 28, 28, 0.16) 60%, transparent 100%);
+  filter: blur(32px);
   border-radius: 50%;
   z-index: -1;
   pointer-events: none;
@@ -512,12 +512,12 @@
 .hero-avatar-container::after {
   content: '';
   position: absolute;
-  bottom: -24px;
-  right: -24px;
-  width: 210px;
-  height: 210px;
-  background: radial-gradient(circle, rgba(244, 63, 94, 0.75) 0%, rgba(251, 113, 133, 0.5) 60%, transparent 100%);
-  filter: blur(34px);
+  bottom: -18px;
+  right: -18px;
+  width: 170px;
+  height: 170px;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.3) 0%, rgba(153, 27, 27, 0.14) 60%, transparent 100%);
+  filter: blur(32px);
   border-radius: 50%;
   z-index: -1;
   pointer-events: none;
@@ -535,7 +535,7 @@
 
 .hero-floating-card {
   position: absolute;
-  background: rgba(20, 5, 9, 0.72);
+  background: rgba(10, 10, 12, 0.85);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   border: 1px solid rgba(248, 113, 113, 0.32);
@@ -883,7 +883,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(180deg, transparent 35%, rgba(6, 2, 3, 0.94) 100%);
+  background: linear-gradient(180deg, transparent 35%, rgba(0, 0, 0, 0.94) 100%);
 }
 
 .project-cover-graphic {
@@ -895,9 +895,9 @@
   justify-content: center;
   gap: 0.65rem;
   background:
-    radial-gradient(circle at 25% 25%, rgba(239, 68, 68, 0.28), transparent 55%),
-    radial-gradient(circle at 80% 80%, rgba(244, 63, 94, 0.22), transparent 55%),
-    linear-gradient(135deg, #090204 0%, #180509 100%);
+    radial-gradient(circle at 25% 25%, rgba(239, 68, 68, 0.14), transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.04), transparent 55%),
+    linear-gradient(135deg, #060608 0%, #101014 100%);
   position: relative;
 }
 
@@ -1401,7 +1401,7 @@
 }
 
 .form-input, .form-textarea {
-  background: rgba(12, 3, 6, 0.8);
+  background: rgba(10, 10, 12, 0.88);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 0.85rem 1rem;
@@ -1439,7 +1439,7 @@
 }
 
 .modal-container {
-  background: rgba(18, 4, 8, 0.88);
+  background: rgba(10, 10, 12, 0.94);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   border: 1px solid rgba(248, 113, 113, 0.35);
@@ -2200,14 +2200,14 @@
   gap: 0.12rem;
   padding: 0.65rem 0.85rem;
   border-radius: 12px;
-  background: rgba(12, 3, 6, 0.6);
+  background: rgba(14, 14, 17, 0.8);
   border: 1px solid rgba(239, 68, 68, 0.14);
   transition: all 0.2s ease;
 }
 
 .skill-pill-item:hover {
   border-color: rgba(244, 63, 94, 0.4);
-  background: rgba(36, 9, 15, 0.75);
+  background: rgba(22, 22, 26, 0.9);
 }
 
 .skill-pill-name {
@@ -2296,7 +2296,7 @@
 }
 
 .case-study-block {
-  background: rgba(22, 6, 10, 0.65);
+  background: rgba(14, 14, 17, 0.85);
   border: 1px solid rgba(239, 68, 68, 0.2);
   border-radius: 16px;
   padding: 1rem 1.15rem;
@@ -2331,7 +2331,7 @@
 
 .arch-node {
   flex: 1 1 155px;
-  background: rgba(12, 3, 6, 0.85);
+  background: rgba(10, 10, 12, 0.92);
   border: 1px solid rgba(248, 113, 113, 0.35);
   border-radius: 12px;
   padding: 0.75rem 0.85rem;
@@ -2677,7 +2677,7 @@
   right: 20px;
   width: min(390px, calc(100vw - 24px));
   height: min(520px, calc(100vh - 140px));
-  background: rgba(16, 4, 8, 0.94);
+  background: rgba(8, 8, 10, 0.96);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   border: 1px solid rgba(248, 113, 113, 0.45);
@@ -2694,7 +2694,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.9rem 1.1rem;
-  background: rgba(34, 8, 14, 0.85);
+  background: rgba(15, 15, 18, 0.96);
   border-bottom: 1px solid rgba(239, 68, 68, 0.24);
 }
 
@@ -2762,7 +2762,7 @@
 
 .ai-msg-bot {
   align-self: flex-start;
-  background: rgba(38, 10, 16, 0.8);
+  background: rgba(18, 18, 22, 0.9);
   border: 1px solid rgba(239, 68, 68, 0.25);
   color: var(--text-primary);
 }
@@ -2822,12 +2822,12 @@
   gap: 0.5rem;
   padding: 0.75rem;
   border-top: 1px solid rgba(239, 68, 68, 0.22);
-  background: rgba(12, 3, 6, 0.9);
+  background: rgba(8, 8, 10, 0.96);
 }
 
 .ai-chat-input {
   flex: 1;
-  background: rgba(28, 8, 12, 0.9);
+  background: rgba(16, 16, 20, 0.95);
   border: 1px solid rgba(239, 68, 68, 0.25);
   border-radius: 10px;
   padding: 0.6rem 0.8rem;
@@ -2866,7 +2866,7 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: rgba(22, 6, 10, 0.88);
+  background: rgba(12, 12, 14, 0.92);
   border: 1px solid rgba(248, 113, 113, 0.45);
   color: #fecdd3;
   display: flex;

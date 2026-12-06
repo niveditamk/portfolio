@@ -5,35 +5,35 @@
   --font-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  /* Futuristic Dark: Obsidian Black + Crimson Red + Neon Scarlet Highlights */
-  --bg-primary: #060203;
-  --bg-secondary: #100407;
-  --bg-card: rgba(22, 6, 10, 0.62);
-  --bg-card-hover: rgba(38, 10, 16, 0.82);
-  --bg-glass: rgba(16, 4, 8, 0.78);
-  --border-color: rgba(239, 68, 68, 0.22);
-  --border-highlight: rgba(248, 113, 113, 0.7);
+  /* True Pitch Black + Sharp Crimson Red Accents */
+  --bg-primary: #000000;
+  --bg-secondary: #070709;
+  --bg-card: rgba(12, 12, 14, 0.8);
+  --bg-card-hover: rgba(20, 20, 24, 0.92);
+  --bg-glass: rgba(8, 8, 10, 0.86);
+  --border-color: rgba(239, 68, 68, 0.24);
+  --border-highlight: rgba(239, 68, 68, 0.78);
 
-  --text-primary: #fff5f5;
-  --text-secondary: #d4b8bd;
-  --text-muted: #98737b;
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
 
   --accent-purple: #ef4444;
   --accent-violet: #dc2626;
-  --accent-neon: #fb7185;
-  --accent-cyan: #f43f5e;
+  --accent-neon: #f87171;
+  --accent-cyan: #ef4444;
   --accent-emerald: #ef4444;
   --accent-indigo: #dc2626;
   --accent-amber: #f59e0b;
 
-  --gradient-primary: linear-gradient(135deg, #b91c1c 0%, #ef4444 50%, #f43f5e 100%);
-  --gradient-neon: linear-gradient(135deg, #ef4444 0%, #fb7185 55%, #fda4af 100%);
-  --gradient-glow: linear-gradient(135deg, rgba(239, 68, 68, 0.45) 0%, rgba(244, 63, 94, 0.35) 100%);
-  --gradient-card: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(244, 63, 94, 0.03) 100%);
+  --gradient-primary: linear-gradient(135deg, #b91c1c 0%, #dc2626 50%, #ef4444 100%);
+  --gradient-neon: linear-gradient(135deg, #ffffff 0%, #ef4444 55%, #dc2626 100%);
+  --gradient-glow: linear-gradient(135deg, rgba(239, 68, 68, 0.35) 0%, rgba(185, 28, 28, 0.25) 100%);
+  --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(239, 68, 68, 0.02) 100%);
 
-  --shadow-sm: 0 4px 12px -1px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 22px 40px -8px rgba(0, 0, 0, 0.88), 0 0 24px -6px rgba(239, 68, 68, 0.25);
-  --shadow-glow: 0 0 28px rgba(239, 68, 68, 0.48), 0 0 56px rgba(244, 63, 94, 0.18);
+  --shadow-sm: 0 4px 12px -1px rgba(0, 0, 0, 0.75);
+  --shadow-lg: 0 22px 42px -8px rgba(0, 0, 0, 0.95), 0 0 22px -6px rgba(239, 68, 68, 0.22);
+  --shadow-glow: 0 0 24px rgba(239, 68, 68, 0.4);
 }
 
 * {
@@ -55,22 +55,22 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Custom Crimson Scrollbar */
+/* Custom Black & Red Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-primary);
+  background: #000000;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.55), rgba(244, 63, 94, 0.45));
+  background: rgba(239, 68, 68, 0.45);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.85), rgba(251, 113, 133, 0.85));
+  background: rgba(239, 68, 68, 0.85);
 }
 
 /* Futuristic Animations */
@@ -102,8 +102,8 @@ body {
 }
 
 @keyframes neonPulseRing {
-  0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.65), 0 0 24px rgba(244, 63, 94, 0.28); }
-  50% { box-shadow: 0 0 22px rgba(251, 113, 133, 0.92), 0 0 38px rgba(239, 68, 68, 0.48); }
+  0%, 100% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.65), 0 0 20px rgba(239, 68, 68, 0.25); }
+  50% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.95), 0 0 32px rgba(220, 38, 38, 0.45); }
 }
 
 .gradient-text {
